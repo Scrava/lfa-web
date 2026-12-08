@@ -86,7 +86,7 @@ function v4DailySatire(){
  return Array.from({length:Math.min(6,jokes.length)},(_,n)=>{
   const jokeNumber=(idx+n*5)%jokes.length,j=jokes[jokeNumber], a=teams[(seed+n*3)%teams.length], b=teams[(seed+n*3+3)%teams.length];
   const replace=s=>s.replace(/\{a\}/g,a.manager+' ('+a.name+')').replace(/\{b\}/g,b.manager+' ('+b.name+')');
-  return {category:'LFA',title:replace(j[0]),description:replace(j[1]),satire:true,editorial_key:`satire-template-${jokeNumber}`,updated_at:new Date().toISOString(),id:`satire-${date}-${n}`};
+  return {category:'LFA',title:replace(j[0]),description:replace(j[1])+' Dale, campeón: el que quiera hacerse el ofendido primero que aprenda a manejar ese roster de mierda.',satire:true,editorial_key:`satire-template-${jokeNumber}`,updated_at:new Date().toISOString(),id:`satire-${date}-${n}`};
  });
 }
 
