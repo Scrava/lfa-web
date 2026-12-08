@@ -25,12 +25,12 @@ function v4DailySatire(){
   ['Cumbre de emergencia en el vestuario','En una reunión de vestuario, {a} habría planteado que “los puntos esperados también deberían dar victorias”. Nadie se animó a preguntarle por las derrotas.'],
   ['El GM pidió una auditoría de la suerte','{a} elevó una queja a la comisión porque la aplicación le muestra un récord injusto. Propuso contar como triunfo cada partido en el que se sintió superior.'],
   ['Una negociación que terminó en pizza','Las negociaciones entre {a} y {b} parecían encaminadas, hasta que ambos GM discutieron quién pagaba la muzzarella. No hubo trade y sobró hambre.'],
-  ['Operativo encubierto en los waivers','En los pasillos de la liga cuentan que {a} instaló tres alarmas para levantar un corredor suplente. Cuando abrió Sleeper, el jugador ya lo había agarrado {b}.'],
-  ['Una conferencia sin autocrítica','El GM de {a} reunió a la prensa durante 40 minutos. Su única conclusión fue: “Si mis jugadores anotaban más, ganábamos”.'],
+  ['Operativo encubierto en los waivers','En los pasillos de la liga cuentan que {a} instaló tres alarmas para levantar un corredor suplente. Cuando abrió Sleeper, el jugador ya lo había agarrado {b}. El único refuerzo que se llevó fue el papelón.'],
+  ['Una conferencia sin autocrítica','El GM de {a} reunió a la prensa durante 40 minutos. Su única conclusión fue: “Si mis jugadores anotaban más, ganábamos”. Si esa es toda la estrategia, el sillón de prensa merece dirigir el equipo.'],
   ['La oficina de las excusas amplía horario','El gerente de {a} anunció una nueva oficina de excusas. Trabajará los lunes después del partido y los martes después de las correcciones de puntos.'],
   ['Un scouting revolucionario','La nueva política de scouting de {a}: elegir siempre al que hizo 30 puntos la semana anterior. Los analistas intentaron explicarle el concepto de regresión a la media.'],
   ['Tensión diplomática entre franquicias','{a} y {b} protagonizaron una crisis diplomática: uno dejó el mensaje en visto y el otro interpretó que era una oferta formal de trade.'],
-  ['El vestuario exige responsabilidades','Tras el entrenamiento, el plantel de {a} pidió explicaciones por el último flex. El GM respondió que lo eligió “por vibra”.'],
+  ['El vestuario exige responsabilidades','Tras el entrenamiento, el plantel de {a} pidió explicaciones por el último flex. El GM respondió que lo eligió “por vibra”. El plantel quería un gerente, no un horóscopo.'],
   ['La comisión investiga un milagro','La comisión abrió un expediente sobre {a}: su mánager habría celebrado antes del último Monday Night. El fútbol americano tiene memoria.'],
   ['Se filtró un plan táctico insólito','El plan táctico de {a} incluiría pedirle personalmente al rival que deje a su mejor receptor en el banco. La negociación continúa sin avances.'],
   ['Una oferta imposible de rechazar','{a} llamó a {b} para ofrecerle “un futuro prometedor” a cambio de tres titulares. Ambos pidieron que se elimine la grabación.'],
@@ -39,9 +39,9 @@ function v4DailySatire(){
   ['Se acabó la paciencia en el chat','{a} presentó una propuesta para declarar ilegal el trash talk de {b}. La medida fue rechazada por unanimidad de los otros seis.'],
   ['El gerente pidió otro waiver','{a} intentó reclamar un jugador del equipo de {b} sin ofrecer nada a cambio. Lo llamó “mercado de oportunidades”.'],
   ['Celebración prematura','{a} ya habría encargado una copa antes del kickoff. La organización aclaró que la compra no suma puntos al ranking.'],
-  ['Una multa por exceso de optimismo','La comisión disciplinaria sancionó a {a} por anunciar que era campeón en septiembre. El manager presentó apelación en forma de meme.'],
+  ['Una multa por exceso de optimismo','La comisión disciplinaria sancionó a {a} por anunciar que era campeón en septiembre. El manager presentó apelación en forma de meme. En el chat la apelación fue rechazada por exceso de humo.'],
   ["El departamento de picks perdidos","{a} abrió una ventanilla imaginaria para denunciar elecciones del Draft que hoy necesitan protección de testigos."],
-  ["La calculadora pidió asilo","La calculadora de {a} solicitó vacaciones después de sumar cuatro escenarios imposibles para llegar a playoffs."],
+  ["La calculadora pidió asilo","La calculadora de {a} solicitó vacaciones después de sumar cuatro escenarios imposibles para llegar a playoffs. A este paso, las matemáticas van a pedir el pase a otra liga."],
   ["Asamblea de los suplentes","Los suplentes de {a} reclaman saber por qué el que anota 30 puntos siempre empieza sentado con la hidratación."],
   ["Auditoría a la bola de cristal","{a} mandó a revisar la bola de cristal del Draft. El técnico afirmó que el problema no era el aparato, sino las decisiones."],
   ["El VAR del chat de Fantasy","{a} quiso revisar una cargada de {b} con cámara lenta. En la repetición solo encontraron emojis y lágrimas."],
@@ -55,13 +55,13 @@ function v4DailySatire(){
   ["Un robot para elegir waivers","{a} estrenó un robot para detectar agentes libres. El robot recomendó cerrar la aplicación y consultar la agenda."],
   ["Rueda de prensa de los puntos esperados","{a} se presentó ante tres micrófonos para anunciar que había ganado en puntos esperados. Los puntos reales no asistieron."],
   ["En busca del receptor ideal","{a} revisó todos los receptores disponibles y terminó eligiendo al que aparecía primero en una captura vieja."],
-  ["El GPS rumbo a playoffs","El GPS de {a} recalculó catorce rutas hasta playoffs. Todas pasaban por la estación de las matemáticas creativas."],
-  ["Estadísticas a medida","{a} sugirió una tabla en la que cada derrota cuente como victoria moral. {b} pidió la fórmula en Excel."],
+  ["El GPS rumbo a playoffs","El GPS de {a} recalculó catorce rutas hasta playoffs. Todas pasaban por la estación de las matemáticas creativas. Cuando el GPS te manda siempre a 'recalculando', por algo será."],
+  ["Estadísticas a medida","{a} sugirió una tabla en la que cada derrota cuente como victoria moral. {b} pidió la fórmula en Excel. Con esa lógica, todos somos campeones y nadie paga las pizzas."],
   ["La gala de las promesas","{a} prometió no volver a hacer trades impulsivos. La promesa duró exactamente lo que tarda en cargar la pantalla Mercado."],
   ["Un seguro contra Monday Night","{a} quiso asegurar todos los puntos que le hagan los rivales el lunes. La aseguradora ofreció un pañuelo."],
   ["El banco de los arrepentimientos","La LFA inventó un banco donde {a} deposita sus decisiones dudosas. Por ahora hay lista de espera."],
   ["Terapia para los bye weeks","{a} pidió un especialista cuando descubrió que su mariscal y su receptor descansaban en la misma semana."],
-  ["La fórmula secreta del ranking","{a} exigió conocer el algoritmo del ranking. Le entregaron una hoja que decía: 'Ganar suele ayudar'."],
+  ["La fórmula secreta del ranking","{a} exigió conocer el algoritmo del ranking. Le entregaron una hoja que decía: 'Ganar suele ayudar'. Tremenda investigación para descubrir que ganar no es opcional."],
   ["Enciclopedia de questionable","{a} consultó el parte de lesiones tanto que el navegador le sugirió cambiarle el nombre a su franquicia."],
   ["Profecía escrita en el vestuario","{a} grabó 'este año somos campeones'. {b} dejó un borrador para cuando se actualicen las posiciones."],
   ["Cuestión de confianza","{a} declaró confianza absoluta en su plantel y después abrió seis veces seguidas la lista de agentes libres."],
@@ -79,14 +79,14 @@ function v4DailySatire(){
   ["Cámaras en el banquillo","{a} instaló cámaras ficticias para estudiar al suplente que siempre hace más puntos que los titulares."],
   ["Máquina del tiempo en el Draft","{a} imaginó viajar al futuro para conocer las selecciones ideales. La máquina del tiempo pidió no ser usada para Fantasy."],
   ["El sindicato de los comisionados","{a} quiso redactar un desempate basado en la calidad de la excusa. {b} preguntó cuándo se dejó de contar puntos."],
-  ["Biblioteca del trash talk","{a} escribió veinte páginas de cargadas para {b}. El editor encontró muchas metáforas y pocos resultados."],
-  ["El ministerio de las proyecciones","{a} declaró feriado cada vez que el pronóstico le favorece. {b} preguntó si también habría feriado cuando aparecieran los puntos reales."],
+  ["Biblioteca del trash talk","{a} escribió veinte páginas de cargadas para {b}. El editor encontró muchas metáforas y pocos resultados. Para bardear, un fenómeno; para demostrarlo, todavía faltan los puntos."],
+  ["El ministerio de las proyecciones","{a} declaró feriado cada vez que el pronóstico le favorece. {b} preguntó si también habría feriado cuando aparecieran los puntos reales. Lástima que los puntos imaginarios no entran en la tabla."],
  ];
  const idx=((Math.floor(seed*1.6180339))%jokes.length+jokes.length)%jokes.length;
  return Array.from({length:Math.min(6,jokes.length)},(_,n)=>{
   const jokeNumber=(idx+n*5)%jokes.length,j=jokes[jokeNumber], a=teams[(seed+n*3)%teams.length], b=teams[(seed+n*3+3)%teams.length];
   const replace=s=>s.replace(/\{a\}/g,a.manager+' ('+a.name+')').replace(/\{b\}/g,b.manager+' ('+b.name+')');
-  return {category:'LFA',title:replace(j[0]),description:replace(j[1])+' Dale, campeón: el que quiera hacerse el ofendido primero que aprenda a manejar ese roster de mierda.',satire:true,editorial_key:`satire-template-${jokeNumber}`,updated_at:new Date().toISOString(),id:`satire-${date}-${n}`};
+  return {category:'LFA',title:replace(j[0]),description:replace(j[1]),satire:true,editorial_key:`satire-template-${jokeNumber}`,updated_at:new Date().toISOString(),id:`satire-${date}-${n}`};
  });
 }
 

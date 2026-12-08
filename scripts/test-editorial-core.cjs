@@ -53,11 +53,14 @@ for(const story of archive){
 }
 for(const key of ['open','end','lead','close']){
  const all=editorial[key].join(' ');
- assert.ok(/boludo|carajo|mierda|put[ao]|chamuy|descans|gil|peche|cagad|anillo|llor/i.test(all),'Falta mordida argentina en '+key);
+ assert.ok(!/\\b(boludos?|carajo|mierda|putas?|giles?|pelotudos?)\\b/i.test(all),'No debe haber puteadas automáticas en '+key);
 }
+assert.ok(!enhancementText.includes('manejar ese roster de mierda'),'No repetir el mismo insulto en cada crónica');
+assert.ok(archive.some(a=>/\\b(putear|pechearla|quilombo|cagó|gil)\\b/i.test(a.title)),'Se deben conservar cargadas cuando encajan con la noticia');
 const external={title:'Última noticia confirmada de NFL',description:'Información fuente original.',external:true,id:'espn-1'};
 assert.strictEqual(editorial.enhance(external,sampleEdition),external,'La noticia externa no se reescribe');
-const enh=fs.readFileSync('enhancements.js','utf8');
+const enhancementText=fs.readFileSync('enhancements.js','utf8');
+const enh=enhancementText;
 const matches=enh.match(/const jokes=\[([\s\S]*?)\n \];\n const idx=/);
 assert.ok(matches,'No se puede verificar el catálogo de sátiras');
 const jokes=vm.runInNewContext('const jokes=['+matches[1]+'];jokes',{});
