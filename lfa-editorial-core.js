@@ -168,7 +168,7 @@
   const first=i%32,last=Math.floor(i/32);
   return {...article,
    title:open[first]+' '+title+' '+end[last],
-   description:lead[(first*5+last*7)%32]+' '+body+' '+close[(last*11+first*3)%32],
+   description:lead[(first*5+last*7)%32]+' '+body+' '+close[(last*11+first*4)%32],
    editorial_variant:i,
    editorial_original_title:title
   };

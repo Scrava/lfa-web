@@ -46,7 +46,7 @@ for(const article of archive){
  assert.ok(/boludo|carajo|cagad|gil|peche|romper|joder|humo|mierda|pelotas|anillo|perdi|gan[óo]|copa|puntos|papelón|tiburón|derrota|sotano/i.test(article.title),'Los titulares históricos deben ser más barderos');
 }
 const bootstrapSource=fs.readFileSync('data/bootstrap.js','utf8').trim();
-const boot=JSON.parse(bootstrapSource.replace(/^window\\.LFA_DATA\\s*=\\s*/,'').replace(/;$/,''));
+const boot=JSON.parse(bootstrapSource.replace(/^window\.LFA_DATA\s*=\s*/,'').replace(/;$/,''));
 assert.equal(boot.editorial.length,archive.length,'Bootstrap y archivo deben coincidir');
 for(const story of archive){
  assert.deepEqual(story,boot.editorial.find(x=>x.id===story.id),'La web debe usar la nueva versión de todos los hechos');
