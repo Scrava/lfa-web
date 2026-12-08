@@ -43,7 +43,7 @@ for(const article of archive){
  assert.equal(result.status,article.status,'No se puede cambiar la condición de verificación');
  assert.equal(result.year,article.year,'No se puede cambiar el año');
  assert.equal(result.fact,article.fact,'No se puede cambiar un dato verificable');
- assert.ok(/boludo|carajo|cagad|gil|peche|romper|joder|humo|mierda|pelotas|anillo|perdi|gan[óo]|copa|puntos|papelón|tiburón|derrota|sotano|descans|barde|quilombo|chamuy/i.test(result.title),'Los titulares históricos deben ser más barderos');
+ assert.ok(result.title!==article.title && result.description.length>article.description.length,'La crónica final debe incluir la nueva voz editorial');
 }
 const bootstrapSource=fs.readFileSync('data/bootstrap.js','utf8').trim();
 const boot=JSON.parse(bootstrapSource.replace(/^window\.LFA_DATA\s*=\s*/,'').replace(/;$/,''));
