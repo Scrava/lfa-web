@@ -50,8 +50,8 @@ const enh=fs.readFileSync('enhancements.js','utf8');
 const matches=enh.match(/const jokes=\[([\s\S]*?)\n \];\n const idx=/);
 assert.ok(matches,'No se puede verificar el catálogo de sátiras');
 const jokes=vm.runInNewContext('const jokes=['+matches[1]+'];jokes',{});
-assert.equal(jokes.length,58,'El Diario debe contar con 58 situaciones distintas');
-assert.equal(new Set(jokes.map(j=>j[0])).size,58,'No repetir historias de sátira');
+assert.equal(jokes.length,59,'El Diario debe contar con 59 situaciones distintas');
+assert.equal(new Set(jokes.map(j=>j[0])).size,59,'No repetir historias de sátira');
 const html=fs.readFileSync('index.html','utf8'),edition=fs.readFileSync('edition.js','utf8');
 assert.ok(html.includes('src="lfa-editorial-core.js"'),'Motor editorial no incluido');
 assert.ok(html.indexOf('src="lfa-editorial-core.js"')<html.indexOf('src="enhancements.js"'),'Cargar antes del Diario');
@@ -59,4 +59,4 @@ assert.ok(edition.includes('window.v4DailySatire().map(editorialize)'),'Las sát
 assert.ok(edition.includes('...window.generatedStories(),...(live.news||[])].map(editorialize)'),'Las noticias locales deben rotar');
 assert.ok(edition.includes('window.v4StoryArticle(editorialize(s),i)'),'Las crónicas históricas deben rotar');
 assert.ok(edition.includes("const editorialize=s=>editorial?editorial.enhance(s,issue()"),'La variante cambia cada 72 h');
-console.log('OK: 1.024 títulos y 1.024 textos distintos por crónica durante 1.024 ediciones, sin alterar hechos; 58 sátiras, Historia y Diario integrados.');
+console.log('OK: 1.024 títulos y 1.024 textos distintos por crónica durante 1.024 ediciones, sin alterar hechos; 59 sátiras, Historia y Diario integrados.');
