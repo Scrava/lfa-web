@@ -80,6 +80,7 @@ function v4DailySatire(){
   ["Máquina del tiempo en el Draft","{a} imaginó viajar al futuro para conocer las selecciones ideales. La máquina del tiempo pidió no ser usada para Fantasy."],
   ["El sindicato de los comisionados","{a} quiso redactar un desempate basado en la calidad de la excusa. {b} preguntó cuándo se dejó de contar puntos."],
   ["Biblioteca del trash talk","{a} escribió veinte páginas de cargadas para {b}. El editor encontró muchas metáforas y pocos resultados."],
+  ["El ministerio de las proyecciones","{a} declaró feriado cada vez que el pronóstico le favorece. {b} preguntó si también habría feriado cuando aparecieran los puntos reales."],
  ];
  const idx=((Math.floor(seed*1.6180339))%jokes.length+jokes.length)%jokes.length;
  return Array.from({length:Math.min(6,jokes.length)},(_,n)=>{
