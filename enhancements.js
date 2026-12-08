@@ -40,12 +40,52 @@ function v4DailySatire(){
   ['El gerente pidió otro waiver','{a} intentó reclamar un jugador del equipo de {b} sin ofrecer nada a cambio. Lo llamó “mercado de oportunidades”.'],
   ['Celebración prematura','{a} ya habría encargado una copa antes del kickoff. La organización aclaró que la compra no suma puntos al ranking.'],
   ['Una multa por exceso de optimismo','La comisión disciplinaria sancionó a {a} por anunciar que era campeón en septiembre. El manager presentó apelación en forma de meme.']
+  ["El departamento de picks perdidos","{a} abrió una ventanilla imaginaria para denunciar elecciones del Draft que hoy necesitan protección de testigos."],
+  ["La calculadora pidió asilo","La calculadora de {a} solicitó vacaciones después de sumar cuatro escenarios imposibles para llegar a playoffs."],
+  ["Asamblea de los suplentes","Los suplentes de {a} reclaman saber por qué el que anota 30 puntos siempre empieza sentado con la hidratación."],
+  ["Auditoría a la bola de cristal","{a} mandó a revisar la bola de cristal del Draft. El técnico afirmó que el problema no era el aparato, sino las decisiones."],
+  ["El VAR del chat de Fantasy","{a} quiso revisar una cargada de {b} con cámara lenta. En la repetición solo encontraron emojis y lágrimas."],
+  ["Manual para sobrevivir al lunes","{a} redactó seis capítulos explicando derrotas ajustadas. El séptimo se titula 'el calendario está en mi contra'."],
+  ["Diplomacia del trade imposible","{a} le ofreció a {b} tres promesas y un emoji de fuego. Mercado aclaró que las promesas no ocupan un roster spot."],
+  ["El misterioso caso del flex","{a} asegura tener decidido el flex para el domingo. Su vestuario sospecha que lo resolverá dos minutos antes del kickoff."],
+  ["Una estatua al jugador equivocado","El comité de festejos de {a} pensó una estatua al héroe de la semana. La placa decía el nombre del suplente."],
+  ["Se busca analista con paciencia","{a} publicó un aviso para encontrar a alguien que explique por décima vez por qué no conviene sentar al corredor titular."],
+  ["Gabinete de crisis del jueves","En una reunión ficticia, {a} declaró emergencia porque {b} todavía no había confirmado la alineación."],
+  ["La defensa del orgullo herido","{a} presentó una propuesta para que la dignidad de un GM puntúe medio PPR. Sleeper no respondió."],
+  ["Un robot para elegir waivers","{a} estrenó un robot para detectar agentes libres. El robot recomendó cerrar la aplicación y consultar la agenda."],
+  ["Rueda de prensa de los puntos esperados","{a} se presentó ante tres micrófonos para anunciar que había ganado en puntos esperados. Los puntos reales no asistieron."],
+  ["En busca del receptor ideal","{a} revisó todos los receptores disponibles y terminó eligiendo al que aparecía primero en una captura vieja."],
+  ["El GPS rumbo a playoffs","El GPS de {a} recalculó catorce rutas hasta playoffs. Todas pasaban por la estación de las matemáticas creativas."],
+  ["Estadísticas a medida","{a} sugirió una tabla en la que cada derrota cuente como victoria moral. {b} pidió la fórmula en Excel."],
+  ["La gala de las promesas","{a} prometió no volver a hacer trades impulsivos. La promesa duró exactamente lo que tarda en cargar la pantalla Mercado."],
+  ["Un seguro contra Monday Night","{a} quiso asegurar todos los puntos que le hagan los rivales el lunes. La aseguradora ofreció un pañuelo."],
+  ["El banco de los arrepentimientos","La LFA inventó un banco donde {a} deposita sus decisiones dudosas. Por ahora hay lista de espera."],
+  ["Terapia para los bye weeks","{a} pidió un especialista cuando descubrió que su mariscal y su receptor descansaban en la misma semana."],
+  ["La fórmula secreta del ranking","{a} exigió conocer el algoritmo del ranking. Le entregaron una hoja que decía: 'Ganar suele ayudar'."],
+  ["Enciclopedia de questionable","{a} consultó el parte de lesiones tanto que el navegador le sugirió cambiarle el nombre a su franquicia."],
+  ["Profecía escrita en el vestuario","{a} grabó 'este año somos campeones'. {b} dejó un borrador para cuando se actualicen las posiciones."],
+  ["Cuestión de confianza","{a} declaró confianza absoluta en su plantel y después abrió seis veces seguidas la lista de agentes libres."],
+  ["Espionaje en la banca rival","{a} imaginó una red de espías para conocer la alineación de {b}. Los espías se olvidaron la contraseña."],
+  ["Teoría cromática del Draft","Un consultor ficticio recomendó a {a} elegir jugadores por color de camiseta. El área de análisis pidió licencia."],
+  ["La mesa de expertos del chat","{a} convocó una reunión de expertos. La primera moción fue limitar la cantidad de memes que manda {b}."],
+  ["República del flex","El flex de {a} declaró su independencia y solicitó que dejen de cambiarlo cada diez minutos."],
+  ["Museo de las victorias anunciadas","La LFA imaginó un museo de capturas de triunfos antes del final. {a} pidió una sala completa; {b}, una entrada gratis."],
+  ["Mapa del tesoro de waivers","{a} encontró un mapa con una X sobre el agente libre ideal. La X marcaba a un jugador ya tomado."],
+  ["Sindicato de los kickers","Los kickers de {a} reclaman que el GM deje de enterarse cada domingo que su posición también suma puntos."],
+  ["Observatorio de la mala suerte","{a} instaló un observatorio ficticio para medir su mala suerte. El telescopio apuntó directo a su banca."],
+  ["Premios a las mejores excusas","{a} presentó al concurso la frase 'si ese pase era touchdown'. {b} acusó plagio: la usa desde septiembre."],
+  ["La dieta del GM impulsivo","{a} empezó una dieta de cero trades innecesarios. La rompió antes del desayuno con una oferta de cinco jugadores."],
+  ["Teoría del rival fácil","{a} aseguró que todos los equipos tenían un calendario más fácil que el suyo. La liga encargó una calculadora nueva."],
+  ["Cámaras en el banquillo","{a} instaló cámaras ficticias para estudiar al suplente que siempre hace más puntos que los titulares."],
+  ["Máquina del tiempo en el Draft","{a} imaginó viajar al futuro para conocer las selecciones ideales. La máquina del tiempo pidió no ser usada para Fantasy."],
+  ["El sindicato de los comisionados","{a} quiso redactar un desempate basado en la calidad de la excusa. {b} preguntó cuándo se dejó de contar puntos."],
+  ["Biblioteca del trash talk","{a} escribió veinte páginas de cargadas para {b}. El editor encontró muchas metáforas y pocos resultados."],
  ];
  const idx=((Math.floor(seed*1.6180339))%jokes.length+jokes.length)%jokes.length;
  return Array.from({length:Math.min(6,jokes.length)},(_,n)=>{
-  const j=jokes[(idx+n*5)%jokes.length], a=teams[(seed+n*3)%teams.length], b=teams[(seed+n*3+3)%teams.length];
+  const jokeNumber=(idx+n*5)%jokes.length,j=jokes[jokeNumber], a=teams[(seed+n*3)%teams.length], b=teams[(seed+n*3+3)%teams.length];
   const replace=s=>s.replace(/\{a\}/g,a.manager+' ('+a.name+')').replace(/\{b\}/g,b.manager+' ('+b.name+')');
-  return {category:'LFA',title:replace(j[0]),description:replace(j[1]),satire:true,updated_at:new Date().toISOString(),id:`satire-${date}-${n}`};
+  return {category:'LFA',title:replace(j[0]),description:replace(j[1]),satire:true,editorial_key:`satire-template-${jokeNumber}`,updated_at:new Date().toISOString(),id:`satire-${date}-${n}`};
  });
 }
 

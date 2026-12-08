@@ -6,6 +6,8 @@ on:
       - 'app.js'
       - 'enhancements.js'
       - 'edition.js'
+      - 'lfa-editorial-core.js'
+      - 'scripts/test-editorial-core.cjs'
       - 'mobile.js'
       - 'rivalries.js'
       - 'rivalry-core.js'
@@ -45,6 +47,8 @@ jobs:
           node --check app.js
           node --check enhancements.js
           node --check edition.js
+          node --check lfa-editorial-core.js
+          node --check scripts/test-editorial-core.cjs
           node --check mobile.js
           node --check rivalries.js
           node --check rivalry-core.js
@@ -101,6 +105,8 @@ jobs:
           if(!css.includes('.mobile-compact-table')||!css.includes('.paper-grid'))throw Error('Faltan tablas compactas');
           console.log('Navegación móvil, '+expected+' cruces y estilos compactos verificados.');
           NODE
+      - name: Verificar diversidad, rotación y datos del Diario LFA
+        run: node scripts/test-editorial-core.cjs
       - name: Probar consistencia del cuadro y buscador de paternidades
         run: node scripts/test-rivalries.cjs
       - name: Verificar continuidad entre temporadas

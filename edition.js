@@ -21,6 +21,8 @@
  function issue(){return Math.floor(localeNow()/(3*86400000))}
  function editionStart(){return new Date(issue()*3*86400000)}
  const prevHistory=window.v4EnhanceHistory;
+ const editorial=window.LFA_EDITORIAL_CORE;
+ const editorialize=s=>editorial?editorial.enhance(s,issue(),s.editorial_key||s.id||editorial.keyOf(s)):s;
  // Los relatos humorísticos cambian por edición (cada 72 horas), nunca por recarga.
  window.v4DayKey=()=>editionStart().toISOString().slice(0,10);
  function likelySpanish(s){
@@ -84,9 +86,10 @@
   }
  };
  window.v4RenderNews=function(){
-  const seen=new Set(),satire=window.v4DailySatire();
+  const seen=new Set(),satire=window.v4DailySatire().map(editorialize);
   const ext=(stats.nflNews||[]).filter(n=>n?.title && likelySpanish(n.title));
-  const real=[...ext,...window.generatedStories(),...(live.news||[])];
+  // La información externa mantiene el título publicado; solo LFA cambia su estilo.
+  const real=[...ext,...window.generatedStories(),...(live.news||[])].map(editorialize);
   const stories=[...real.slice(0,4),...satire.slice(0,3),...real.slice(4),...satire.slice(3)].filter(s=>{
    const key=idKey(s.title);if(!key||seen.has(key))return false;seen.add(key);return true;
   });
@@ -219,7 +222,7 @@
    ]))+'<p class="ranking-foot">Índice LFA histórico · Cifras provisionales en revisión.</p>';
   }
   const archive=$('historicalStories');if(!archive)return;
-  const stories=(D.editorial||[]).map(s=>({title:s.title,description:s.description,year:s.year,category:s.status==='historical_document_review'?'ARCHIVO EN REVISIÓN':`${s.year} · HISTORIA`}));
+  const stories=(D.editorial||[]).map(s=>({id:s.id,title:s.title,description:s.description,year:s.year,category:s.status==='historical_document_review'?'ARCHIVO EN REVISIÓN':`${s.year} · HISTORIA`}));
   const standings=Array.isArray(D.standings_2025)?D.standings_2025:[];
   const pick=(cmp)=>standings.length?standings.slice().sort(cmp)[0]:null;
   const topPF=pick((a,b)=>b.pf-a.pf),bottomPF=pick((a,b)=>a.pf-b.pf),worstPA=pick((a,b)=>b.pa-a.pa),bestDiff=pick((a,b)=>b.difference-a.difference);
@@ -238,7 +241,7 @@
   if(high)stories.push({year:high.year,title:'El año de los puntos imposibles',description:`El archivo de temporada registra ${fmt(high.pts)} puntos para ${window.teamName(high.franchise)} en ${high.year}. Una cifra enorme pendiente de cotejo definitivo.`,category:`${high.year} · MARCA DE ARCHIVO`});
   stories.push({year:2018,title:'Antes de los anillos hubo una era salvaje',description:'Nuevos Santos levantó la copa de 2018, la prehistoria de la LFA. Aquella temporada no cuenta para el palmarés profesional iniciado en 2019.',category:'2018 · PREHISTORIA'});
   const seen=new Set(),unique=stories.sort((a,b)=>b.year-a.year).filter(s=>{const key=idKey(s.title);if(seen.has(key))return false;seen.add(key);return true});
-  archive.innerHTML='<div class="oldpaper-banner"><span>HECHOS HISTÓRICOS · LA MEMORIA DE LA LFA</span><h2>EL ARCHIVO PROHIBIDO</h2><p>Rachas, ridículos, grandes noches y números que nadie pudo borrar</p></div><div class="paper-grid">'+unique.map((s,i)=>window.v4StoryArticle(s,i)).join('')+'</div>';
+  archive.innerHTML='<div class="oldpaper-banner"><span>HECHOS HISTÓRICOS · LA MEMORIA DE LA LFA</span><h2>EL ARCHIVO PROHIBIDO</h2><p>Rachas, ridículos, grandes noches y números que nadie pudo borrar</p></div><div class="paper-grid">'+unique.map((s,i)=>window.v4StoryArticle(editorialize(s),i)).join('')+'</div>';
  };
  // Las funciones originales de app.js utilizan referencias globales a estos nombres.
  window.renderNews=window.v4RenderNews;
