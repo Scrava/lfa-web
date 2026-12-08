@@ -55,7 +55,7 @@ for(const key of ['open','end','lead','close']){
  const all=editorial[key].join(' ');
  assert.ok(!/\\b(boludos?|carajo|mierda|putas?|giles?|pelotudos?)\\b/i.test(all),'No debe haber puteadas automáticas en '+key);
 }
-assert.ok(!enhancementText.includes('manejar ese roster de mierda'),'No repetir el mismo insulto en cada crónica');
+assert.ok(!fs.readFileSync('enhancements.js','utf8').includes('manejar ese roster de mierda'),'No repetir el mismo insulto en cada crónica');
 assert.ok(archive.some(a=>/\\b(putear|pechearla|quilombo|cagó|gil)\\b/i.test(a.title)),'Se deben conservar cargadas cuando encajan con la noticia');
 const external={title:'Última noticia confirmada de NFL',description:'Información fuente original.',external:true,id:'espn-1'};
 assert.strictEqual(editorial.enhance(external,sampleEdition),external,'La noticia externa no se reescribe');
