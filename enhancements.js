@@ -39,7 +39,7 @@ function v4DailySatire(){
   ['Se acabó la paciencia en el chat','{a} presentó una propuesta para declarar ilegal el trash talk de {b}. La medida fue rechazada por unanimidad de los otros seis.'],
   ['El gerente pidió otro waiver','{a} intentó reclamar un jugador del equipo de {b} sin ofrecer nada a cambio. Lo llamó “mercado de oportunidades”.'],
   ['Celebración prematura','{a} ya habría encargado una copa antes del kickoff. La organización aclaró que la compra no suma puntos al ranking.'],
-  ['Una multa por exceso de optimismo','La comisión disciplinaria sancionó a {a} por anunciar que era campeón en septiembre. El manager presentó apelación en forma de meme.']
+  ['Una multa por exceso de optimismo','La comisión disciplinaria sancionó a {a} por anunciar que era campeón en septiembre. El manager presentó apelación en forma de meme.'],
   ["El departamento de picks perdidos","{a} abrió una ventanilla imaginaria para denunciar elecciones del Draft que hoy necesitan protección de testigos."],
   ["La calculadora pidió asilo","La calculadora de {a} solicitó vacaciones después de sumar cuatro escenarios imposibles para llegar a playoffs."],
   ["Asamblea de los suplentes","Los suplentes de {a} reclaman saber por qué el que anota 30 puntos siempre empieza sentado con la hidratación."],
