@@ -6,6 +6,7 @@
  window.LFA_V6={season,weekCache};
  const numeric=n=>typeof n==='number'&&Number.isFinite(n)?fmt(n):'—';
  const teamCode=v=>core.nflCode(v);
+ const posBadge=pos=>{const p=String(pos||'—').toUpperCase();return `<span class="lfa-pos" data-position="${esc(p)}">${esc(p)}</span>`};
  function espnLogo(code,cls='nfl-shield'){
   const normalized=teamCode(code);
   const espn=normalized.toLowerCase();
@@ -238,7 +239,7 @@
   const homePairs=matchupPairs(live.currentWeek);
   $('homeGames').innerHTML=homePairs.length?homePairs.map(([a,b])=>`<div class="matchbox"><button class="match-open" type="button" data-home-match="${esc(a.matchup_id)}"><div class="matchline">${rchip(a.roster_id)}<b>${a.points==null?'—':numeric(Number(a.points))}</b></div><div class="divider"></div><div class="matchline">${rchip(b.roster_id)}<b>${b.points==null?'—':numeric(Number(b.points))}</b></div><span class="open-indicator">Abrir partido ↗</span></button></div>`).join(''):'<div class="empty">Sin enfrentamientos publicados.</div>';
  };
- function ringSvg(){return `<span class="lfa-ring-lockup" role="img" aria-label="Anillo de campeón con escudo oficial LFA"><img src="assets/lfa-championship-ring.svg" class="lfa-ring-icon" alt="" aria-hidden="true" loading="lazy"><span class="lfa-ring-crest-window" aria-hidden="true"><img src="assets/lfa.webp" class="lfa-ring-official-crest" alt="" loading="lazy"></span></span>`}
+ function ringSvg(year=ACTIVE_SEASON){if(year>=2019&&year<=2026)return `<span class="lfa-ring-lockup lfa-photo-ring" title="Anillo LFA ${year}"><img src="assets/ring-${year}.webp" class="lfa-ring-icon" alt="Anillo LFA ${year}" loading="lazy"></span>`;return `<span class="lfa-ring-lockup" role="img" aria-label="Anillo de campeón con escudo oficial LFA"><img src="assets/lfa-championship-ring.svg" class="lfa-ring-icon" alt="" aria-hidden="true" loading="lazy"><span class="lfa-ring-crest-window" aria-hidden="true"><img src="assets/lfa.webp" class="lfa-ring-official-crest" alt="" loading="lazy"></span></span>`}
 
  window.v4RenderBracket=function(){
   // La temporada 2026 conserva EXACTAMENTE el diseño vigente de cuatro clasificados.
@@ -340,7 +341,7 @@
   const ranked=D.franchises.slice().sort((a,b)=>titles(b.id)-titles(a.id)||a.name.localeCompare(b.name));
   target.innerHTML=ranked.map(f=>{
    const count=titles(f.id);
-   return `<div class="rank-row history-rings-row"><span class="inline-logo">${logoImg(f.id)}<strong>${esc(f.name)}</strong></span><span class="ring-display">${count?Array.from({length:count},()=>ringSvg()).join(''):'<small>Sin anillos</small>'}</span><b class="rings-number">${count}</b></div>`;
+   return `<div class="rank-row history-rings-row"><span class="inline-logo">${logoImg(f.id)}<strong>${esc(f.name)}</strong></span><span class="ring-display">${count?D.seasons.filter(s=>s.official&&s.champion_franchise_id===f.id).sort((a,b)=>a.year-b.year).map(s=>ringSvg(s.year)).join(''):'<small>Sin anillos</small>'}</span><b class="rings-number">${count}</b></div>`;
   }).join('');
  }
  const oldRenderAll=window.renderAll;

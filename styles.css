@@ -1260,3 +1260,5 @@ footer{color:#acc8da;border-color:#4d7087}
 
 /* LFA diciembre: etiquetas de posición y actividad de mercado */
 .lfa-pos{display:inline-block;font-weight:800;border-radius:5px;padding:2px 6px;white-space:nowrap;background:#263449;color:#e3eaf5}.lfa-pos[data-position="QB"]{color:#e3c6ff;background:#52267a}.lfa-pos[data-position="RB"]{color:#ffd8d8;background:#8c2833}.lfa-pos[data-position="WR"]{color:#d1eaff;background:#145392}.lfa-pos[data-position="TE"]{color:#d0ffe1;background:#176341}.market-count-panel{margin:12px 0 20px}.market-count-panel table{width:100%}.franchise-section .tablewrap{overflow-x:auto}
+
+.lfa-photo-ring .lfa-ring-icon{object-fit:contain;filter:none;border-radius:5px}.history-rings-row .lfa-photo-ring{width:56px;height:56px}.history-rings-row .lfa-photo-ring .lfa-ring-icon{width:100%;height:100%;object-fit:contain}

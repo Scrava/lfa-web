@@ -110,12 +110,12 @@ const transaction=windowObj.txDetail({type:'waiver',status:'complete',adds:{[add
 assert.ok(transaction.includes('Jugador de prueba (DET)'),'El mercado no identifica equipo NFL');
 windowObj.renderStandings();
 assert.ok(el('titleChart').innerHTML.includes('lfa-ring-icon'),'Historia no utiliza anillos');
-assert.ok(el('titleChart').innerHTML.includes('lfa-championship-ring.svg'),'Historia debe usar el anillo de campeonato detallado');
-assert.ok(el('titleChart').innerHTML.includes('assets/lfa.webp'),'Historia debe incluir el escudo oficial de LFA');
-assert.ok(el('playoffView').innerHTML.includes('assets/lfa.webp'),'Rumbo a playoffs debe incluir el escudo oficial de LFA');
+for(const year of [2019,2020,2021,2022,2023,2024,2025])assert.ok(el('titleChart').innerHTML.includes('assets/ring-'+year+'.webp'),'Falta anillo histórico '+year);
+assert.ok(el('rosterGrid').innerHTML.includes('data-position='),'Faltan etiquetas de posición');
+assert.ok(el('playoffView').innerHTML.includes('assets/ring-2026.webp'),'Rumbo a playoffs debe usar la foto oficial 2026');
 assert.ok(!el('titleChart').innerHTML.includes('seahawks'),'Anillo no debe utilizar logos de NFL');
 assert.ok(!el('titleChart').innerHTML.includes('sea.png'),'Anillo no debe utilizar logos de Seahawks');
-assert.ok(el('playoffView').innerHTML.includes('lfa-championship-ring.svg'),'Rumbo a playoffs comparte el anillo premium');
+assert.ok(fs.existsSync('assets/ring-2026.webp'),'Falta el archivo fotográfico de 2026');
 const order=Object.entries(snapshot.draft.draft_order);
 assert.equal(order.length,8,'Deben mapearse ocho turnos');
 assert.equal(new Set(order.map(x=>x[1])).size,8,'Orden de turnos duplicado');
