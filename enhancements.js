@@ -308,7 +308,14 @@ function v4HistoricalRows(){
   const rate=games&&wins!=null?100*wins/games:oldRate;
   const baseIndex=Number((D.legacy_rankings_review||[]).find(x=>x.franchise_id===f.id)?.legacy_score);
   const ptsBonus=ok&&Number.isFinite(basePF)?Math.floor((basePF+deltaPF)/250)-Math.floor(basePF/250):0;
-  const score=Number.isFinite(baseIndex)&&baseGames!=null?(baseIndex*baseGames+10*deltaWins+ptsBonus)/Math.max(1,games):null;
+  const regularEnd=Number(live.league?.settings?.playoff_week_start||15)-1;
+  const regularClosed=ok&&live.currentWeek>regularEnd&&finished.filter(g=>g.a===Number(rid)||g.b===Number(rid)).length>=regularEnd;
+  const placement=regularClosed?sortedRosters().findIndex(r=>String(r.roster_id)===String(rid))+1:0;
+  const finishBonus=placement===1||placement===2?25:placement===3||placement===4?20:placement===7||placement===8?-15:0;
+  const final=regularClosed&&(live.bracket||[]).find(g=>Number(g.p)===1&&g.t1!=null&&g.t2!=null);
+  const finalBonus=final&&[String(final.t1),String(final.t2)].includes(String(rid))?10:0;
+  const championshipBonus=final&&final.w!=null&&final.l!=null&&String(final.w)===String(rid)&&completedGames().some(g=>g.type==='playoffs'&&[g.a,g.b].includes(Number(final.w))&&[g.a,g.b].includes(Number(final.l)))?30:0;
+  const score=Number.isFinite(baseIndex)&&baseGames!=null?(baseIndex*baseGames+10*deltaWins+ptsBonus+finishBonus+finalBonus+championshipBonus)/Math.max(1,games):null;
   return {f,wins,losses,rate,games,score,source:s,verifiedFromWeek8:ok,inferred,deltaGames:extra.length,deltaWins,deltaPF};
  });
 }
@@ -339,7 +346,7 @@ function v4ShowFranchise(id){
  const current=live.rosters.find(r=>assigned(r)?.id===id),now=current?record(current):null;
  $('franchiseDetail').innerHTML=`<div class="franchise-profile"><div class="franchise-profile-head">${logoImg(id)}<div><div class="eyetop">PERFIL DE FRANQUICIA</div><h2>${esc(f.name)}</h2><p>General Manager: <strong>${esc(f.manager)}</strong>${f.debut_year?' · Desde '+f.debut_year:''}</p></div></div>
  <div class="franchise-summary"><div><span>TÍTULOS</span><strong>${titles(id)}</strong></div><div><span>FINALES</span><strong>${finals(id)}</strong></div><div><span>RÉCORD ACTUAL</span><strong>${now?`${now.wins}–${now.losses}`:'—'}</strong></div><div><span>HISTÓRICO*</span><strong>${recordLegacy?.wins!=null?`${recordLegacy.wins}–${recordLegacy.losses??'?'}`:'—'}</strong></div></div>
- <div class="grid two spaced"><div class="franchise-section"><h3>Palmarés</h3><p><b>Campeonatos:</b> ${champion.length?champion.join(', '):'Sin campeonatos'}</p><p><b>Subcampeonatos:</b> ${runner.length?runner.join(', '):'Sin subcampeonatos registrados'}</p></div><div class="franchise-section"><h3>Rendimiento por temporada</h3><div class="tablewrap">${table(['Año','G–P','PF','PA','Logro'],Array.from({length:ACTIVE_SEASON-2019+1},(_,i)=>ACTIVE_SEASON-i).map(y=>{const s=y===ACTIVE_SEASON?now:y===2025?regular:D.archived_seasons?.[String(y)]?.standings?.find(x=>x.franchise_id===id);const old=recordLegacy?.source?.season_points?.[String(y)];const pf=s?.pf??(old>0?old:null);return [y,s?`${s.wins}–${s.losses}`:'—',fmt(pf),fmt(s?.pa),champion.includes(y)?'Campeón':runner.includes(y)?'Finalista':pf==null?'Sin registro':'—']}))}</div><p class="muted small">Los años sin datos completos muestran —. Los puntos del archivo anterior están sujetos a revisión.</p></div></div>
+ <div class="franchise-season-layout spaced"><div class="franchise-section franchise-honors"><h3>Palmarés</h3><p><b>Campeonatos:</b> ${champion.length?champion.join(', '):'Sin campeonatos'}</p><p><b>Subcampeonatos:</b> ${runner.length?runner.join(', '):'Sin subcampeonatos registrados'}</p></div><div class="franchise-section"><h3>Rendimiento por temporada</h3><div class="tablewrap">${table(['Año','G–P','PF','PA','Logro'],Array.from({length:ACTIVE_SEASON-2019+1},(_,i)=>ACTIVE_SEASON-i).map(y=>{const s=y===ACTIVE_SEASON?now:y===2025?regular:D.archived_seasons?.[String(y)]?.standings?.find(x=>x.franchise_id===id);const old=recordLegacy?.source?.season_points?.[String(y)];const pf=s?.pf??(old>0?old:null);return [y,s?`${s.wins}–${s.losses}`:'—',fmt(pf),fmt(s?.pa),champion.includes(y)?'Campeón':runner.includes(y)?'Subcampeón':((y===ACTIVE_SEASON&&live.currentWeek>=Number(live.league?.settings?.playoff_week_start||15)&&(live.bracket||[]).some(g=>Number(g.r)===1&&[String(g.t1),String(g.t2)].includes(String(current?.roster_id))))||(y!==ACTIVE_SEASON&&s?.rank>=1&&s.rank<=4))?'Playoffs':pf==null?'Sin registro':'—']}))}</div><p class="muted small">Los años sin datos completos muestran —. Los puntos del archivo anterior están sujetos a revisión.</p></div></div>
  <small class="muted">*Récord histórico provisional.</small></div>`;
 }
 
