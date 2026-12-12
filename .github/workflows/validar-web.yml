@@ -6,6 +6,8 @@ on:
       - 'app.js'
       - 'enhancements.js'
       - 'edition.js'
+      - 'lfa-historical-records.js'
+      - 'scripts/test-historical-records.cjs'
       - 'lfa-editorial-core.js'
       - 'scripts/test-editorial-core.cjs'
       - 'mobile.js'
@@ -47,6 +49,8 @@ jobs:
           node --check app.js
           node --check enhancements.js
           node --check edition.js
+          node --check lfa-historical-records.js
+          node scripts/test-historical-records.cjs
           node --check lfa-editorial-core.js
           node --check scripts/test-editorial-core.cjs
           node --check mobile.js
