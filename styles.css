@@ -1281,3 +1281,23 @@ footer{color:#acc8da;border-color:#4d7087}
 .history-ring-button{display:inline-flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:#e8c77d;cursor:zoom-in;padding:5px;overflow:visible}.history-ring-button small{font-size:10px}.history-rings-row .history-ring-button .lfa-ring-lockup{width:68px;height:68px}.history-ring-button .lfa-ring-lockup,.franchise-ring-button .lfa-ring-lockup{transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s;animation:ring-entrance .55s ease-out both}.history-ring-button:hover .lfa-ring-lockup,.history-ring-button:focus-visible .lfa-ring-lockup,.franchise-ring-button:hover .lfa-ring-lockup{transform:translateY(-5px) scale(1.22) rotate(-4deg);filter:drop-shadow(0 0 12px #d4ad5877)}.history-ring-button:focus-visible{outline:2px solid #e8c77d;border-radius:8px}.history-ring-button .lfa-ring-icon,.franchise-ring-button img{clip-path:none!important;object-fit:contain!important;background:transparent!important;border:0!important}.ring-viewer-image{background:transparent!important;animation:ring-entrance .35s ease-out both}@keyframes ring-entrance{from{opacity:0;transform:translateY(8px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.history-ring-button .lfa-ring-lockup,.franchise-ring-button .lfa-ring-lockup,.ring-viewer-image{animation:none;transition:none}}
 
 .historical-records{display:grid;gap:22px}.record-group h3{margin:0 0 11px;color:#f1cd83;font-size:17px;border-bottom:1px solid #51647a;padding-bottom:8px}.record-group .recordcard{min-width:0;height:auto}.record-group .recordcard label{display:block;line-height:1.3;white-space:normal}.record-group .recordcard p{overflow-wrap:anywhere}.record-group .recordcard small{display:block;font-size:10px;line-height:1.4;margin-top:6px}.record-shame h3{color:#ff9697}.record-shame .recordcard{border-color:#7b414b}.record-shame .recordcard b{color:#f0a3a3}
+
+/* Récords compactos: todos visibles y ranking accesible inmediatamente. */
+#verifiedRecords.historical-records{display:block;margin:10px 0 14px}
+#verifiedRecords .records-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c0d7e7;font-size:11px;margin:0 0 8px}
+#verifiedRecords .records-summary a{color:#f0cb85;text-decoration:underline;text-underline-offset:3px}
+#verifiedRecords .record-group{margin:0 0 10px}
+#verifiedRecords .record-group h3{font-size:13px;margin:0 0 5px;padding:3px 0;border-bottom:1px solid #577088}
+#verifiedRecords .record-compact-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch}
+#verifiedRecords .recordcard{margin:0!important;padding:7px 9px!important;min-width:0!important;min-height:0!important;height:auto!important;display:flex;flex-direction:column;gap:3px;border-radius:7px}
+#verifiedRecords .recordcard label{font-size:10.5px;line-height:1.2;white-space:normal}
+#verifiedRecords .recordcard b{font-size:21px;line-height:1.05;overflow-wrap:anywhere;margin:0;font-variant-numeric:tabular-nums}
+#verifiedRecords .recordcard p{font-size:10px;line-height:1.25;margin:0!important;overflow-wrap:anywhere}
+#verifiedRecords .records-source{font-size:10px;line-height:1.3;margin:5px 0 0}
+#verifiedRecords .record-shame h3{color:#ff9697}
+#verifiedRecords .record-shame .recordcard{border-color:#9a5960}
+#verifiedRecords .record-shame .recordcard b{color:#ffa6a6}
+#lfaRankingAnchor{scroll-margin-top:100px}
+@media(max-width:1100px){#verifiedRecords .record-compact-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){#verifiedRecords .record-compact-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:460px){#verifiedRecords .record-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

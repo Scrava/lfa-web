@@ -49,6 +49,7 @@ function nav(page){if(!document.querySelector(`.view[data-view="${page}"]`))retu
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===page));
  document.querySelectorAll('.navbutton').forEach(v=>v.classList.toggle('active',v.dataset.page===page));
  const label=document.querySelector(`.navbutton[data-page="${page}"]`)?.textContent||page;$('breadcrumb').textContent=label.toUpperCase();
+ if(page==='records')renderHistoricalRecords();
  window.scrollTo({top:0,behavior:'instant'});
 }
 document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page||b.dataset.go)));
@@ -57,15 +58,24 @@ function titles(id){return D.seasons.filter(s=>s.official&&s.champion_franchise_
 function finals(id){return D.seasons.filter(s=>s.official&&(s.champion_franchise_id===id||s.runner_up_franchise_id===id)).length}
 function championRow(s){return `<div class="champ-row"><span class="year">${s.year}</span>${logoImg(s.champion_franchise_id)}<div><strong>${esc(s.champion_name)}</strong><small>vs ${esc(s.runner_up_name)} · ${esc(s.editorial)}</small></div><span class="score">${fmt(s.final_score.champion)} – ${fmt(s.final_score.runner_up)}</span></div>`}
 function storyHtml(s,liveStory=false){let over=liveStory?`${esc(s.category||'NOTICIA')} · ${ACTIVE_SEASON}`:`${s.year} · ${s.type==='folklore'?'FOLKLORE':'CRÓNICA HISTÓRICA'}`;return `<article class="storycard"><div class="overline">${over}</div><h3>${esc(s.title)}</h3><p>${esc(s.description||s.body||'')}</p><div class="fact">${esc(s.fact||s.source||'')}</div>${liveStory?`<div class="date">${esc(s.updated_at?dt(new Date(s.updated_at).getTime()):'Fuente: Sleeper')}</div>`:''}</article>`}
+function renderHistoricalRecords(){
+ const el=$('verifiedRecords'),engine=window.LFA_HISTORICAL_RECORDS;
+ if(!el||!engine?.render||!live.ready)return;
+ try{
+  const games=completedGames().filter(g=>g.type==='regular').map(g=>({year:ACTIVE_SEASON,week:g.week,a:assigned(roster(g.a))?.id,b:assigned(roster(g.b))?.id,pa:g.pa,pb:g.pb,type:'regular'})).filter(g=>g.a&&g.b);
+  const end=Number(live.league?.settings?.playoff_week_start||15)-1;
+  const closed=live.currentWeek>end&&games.length>=end*live.rosters.length/2;
+  if(!games.length&&Number(el.dataset.closedGames||0)>0)return;
+  el.innerHTML=engine.render(D,games,ACTIVE_SEASON,closed);el.dataset.closedGames=String(games.length);
+ }catch(e){console.warn('[LFA] Récords históricos: se conserva la versión publicada.',e)}
+}
 function renderHistory(){const seasons=D.seasons.filter(s=>s.official),ranking=D.franchises.slice().sort((a,b)=>titles(b.id)-titles(a.id)||a.name.localeCompare(b.name));
  $('championsList').innerHTML='<div class="tablewrap archive-tables">'+table(['Año','Campeón','Subcampeón','Final'],seasons.slice().reverse().map(s=>[s.year,`<span class="cellteam">${s.champion_franchise_id?logoImg(s.champion_franchise_id):''}<strong>${esc(s.champion_name||'—')}</strong></span>`,esc(s.runner_up_name||'—'),s.final_score?`${fmt(s.final_score.champion)} – ${fmt(s.final_score.runner_up)}`:'—']))+'</div>';
  $('titleChart').innerHTML=ranking.map(f=>`<div class="rank-row"><span class="inline-logo">${logoImg(f.id)} <b>${esc(f.name)}</b></span><div class="meter"><i style="width:${titles(f.id)/2*100}%"></i></div><em>${titles(f.id)}</em></div>`).join('');
  $('champRank').innerHTML=ranking.map((f,i)=>`<div class="rank-row"><span class="inline-logo"><span class="muted">${i+1}.</span>${logoImg(f.id)}<b>${esc(f.name)}</b></span><em>${titles(f.id)} título${titles(f.id)===1?'':'s'}</em></div>`).join('');
  $('legacyRanks').innerHTML=D.legacy_rankings_review.slice().sort((a,b)=>b.legacy_score-a.legacy_score).map((v,i)=>`<div class="rank-row"><span>${i+1}. <b>${esc(v.manager_source)}</b></span><em>${fmt(v.legacy_score)}*</em></div>`).join('')+'<p class="muted small">*Ranking anterior sin corte certificado. No corresponde a la clasificación actual.</p>';
  $('standings2025').innerHTML=table(['#','Equipo','G','P','PF','PA','Dif.'],D.standings_2025.map(s=>[s.rank,`<span class="cellteam">${logoImg(s.franchise_id)}${esc(teamName(s.franchise_id))}</span>`,s.wins,s.losses,fmt(s.pf),fmt(s.pa),(s.difference>=0?'+':'')+fmt(s.difference)]));
- const top=D.standings_2025.reduce((a,b)=>b.pf>a.pf?b:a);
- const cards=[['Final más ajustada','0,76','All Bros 125,24–Cougars FT 124,48 (2023)'],['Mayor anotación en una final documentada','174,22','Boom or Bust, final de 2020'],['Mejor récord histórico documentado','13–2','Boom or Bust · 2025'],['Bicampeones de la era', '2 títulos', 'All Bros y Fantasy Gods']];
- $('verifiedRecords').innerHTML=cards.map(([l,n,f])=>`<div class="recordcard"><label>${esc(l)}</label><b>${esc(n)}</b><p>${esc(f)}</p></div>`).join('');
+ renderHistoricalRecords();
  $('franchiseGrid').innerHTML=D.franchises.map(f=>`<button type="button" class="teamcard" data-franchise="${esc(f.id)}">${logoImg(f.id)}<b>${esc(f.name)}</b><span>${esc(f.manager)} · ${titles(f.id)} título${titles(f.id)!==1?'s':''}</span></button>`).join('');
  document.querySelectorAll('[data-franchise]').forEach(b=>b.addEventListener('click',()=>showFranchise(b.dataset.franchise)));
  showFranchise('all-bros');
@@ -147,7 +157,7 @@ function renderStandings(){const sorted=sortedRosters();$('homeLive').innerHTML=
  $('standingsLive').innerHTML=table(['#','Franquicia','G','P','E','PF','PA'],sorted.map((r,i)=>{let s=record(r);return [i+1,rchip(r.roster_id),s.wins,s.losses,s.ties,fmt(s.pf),fmt(s.pa)]}));
  $('liveStats').innerHTML=[['Liga',live.league.name||'LFA'],['Franquicias',live.rosters.length],['Semana NFL',live.currentWeek],['Estado',live.league.status||'—']].map(([l,v])=>`<div class="stat"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join('');
 }
-function renderCurrentRecords(){const games=completedGames();const weekScores=games.flatMap(g=>[{id:g.a,points:g.pa,week:g.week},{id:g.b,points:g.pb,week:g.week}]);
+function renderCurrentRecords(){renderHistoricalRecords();const games=completedGames();const weekScores=games.flatMap(g=>[{id:g.a,points:g.pa,week:g.week},{id:g.b,points:g.pb,week:g.week}]);
  if(!games.length){$('currentRecords').innerHTML='<div class="empty">Se calculan al cerrar los primeros partidos de la temporada y al vincular los rosters.</div>';$('ranking2026').innerHTML='<div class="empty">Sin semanas cerradas.</div>';render2026H2H();return;}
  const max=weekScores.slice().sort((a,b)=>b.points-a.points)[0],min=weekScores.slice().sort((a,b)=>a.points-b.points)[0],largest=games.slice().sort((a,b)=>Math.abs(b.pa-b.pb)-Math.abs(a.pa-a.pb))[0],closest=games.slice().sort((a,b)=>Math.abs(a.pa-a.pb)-Math.abs(b.pa-b.pb))[0];
  const cards=[['Mayor puntaje semanal',fmt(max.points),`${rname(max.id)} · semana ${max.week}`],['Menor puntaje semanal',fmt(min.points),`${rname(min.id)} · semana ${min.week}`],['Paliza más amplia',fmt(Math.abs(largest.pa-largest.pb)),`${rname(largest.a)} vs ${rname(largest.b)} · semana ${largest.week}`],['Partido más cerrado',fmt(Math.abs(closest.pa-closest.pb)),`Semana ${closest.week}: ${rname(closest.a)} / ${rname(closest.b)}`]];
@@ -228,6 +238,7 @@ function useSnapshot(snap){
  return true;
 }
 function renderLiveSafely(){
+ renderHistoricalRecords();
  try{renderMapping()}catch(e){console.warn('[LFA] Ajuste de equipos:',e)}
  try{renderAll();return}catch(e){console.error('[LFA] Error de presentación, recuperando módulos:',e)}
  // Una sección secundaria nunca debe impedir que se vean las posiciones y partidos.

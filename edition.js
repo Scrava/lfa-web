@@ -1,7 +1,7 @@
 /* LFA · Edición 5: portada, español, estadísticas y paleta de la liga. */
 (function LfaEditionV5(){
  'use strict';
- const $=window.$ || (id=>document.getElementById(id));
+ const $=(id=>document.getElementById(id));
  const stats=window.LFA_V4;
  const ESC=typeof window.esc==='function'?window.esc:(v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
  const idKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -154,7 +154,7 @@
    const rid=teamBySlot.get(slot)??byUser?.roster_id??firstRound?.roster_id;
    const f=window.assigned(window.roster(rid));
    const name=f?.name||window.rname(rid)||'Franquicia';
-   const shield=f?window.logoImg(f.id,'draft-slot-shield'):'';
+   const shield=f?logoImg(f.id,'draft-slot-shield'):'';
    return `<div class="draft-slot-owner"><span class="draft-slot-number">#${slot}</span><div class="draft-slot-franchise">${shield}<b>${ESC(name)}</b></div></div>`;
   });
   const byKey=new Map(picks.map(p=>[`${p.round}-${p.draft_slot}`,p]));
@@ -170,7 +170,7 @@
     const espnCode=({'JAC':'jax','WSH':'wsh','LA':'lar','OAK':'lv','SD':'lac','STL':'lar'})[teamCode]||teamCode.toLowerCase();
     const validCode=/^[a-z]{2,3}$/.test(espnCode);
     const pic=validCode?`<img class="draft-nfl-shield" loading="lazy" alt="Escudo ${ESC(nflName(teamCode))}" src="https://a.espncdn.com/i/teamlogos/nfl/500/${ESC(espnCode)}.png" onerror="this.style.display='none'">`:'';
-    return `<td><div class="pick" data-pos="${ESC(pos)}"><span class="draft-owner">${f?window.logoImg(f.id):''}<span>${ESC(f?.name||window.rname(p.roster_id))}</span></span><span class="draft-player-line">${pic}<strong class="player">${ESC(name)}</strong></span><span class="draft-player-meta"><b>${ESC(pos)}</b> · ${ESC(nflName(teamCode))}</span></div></td>`;
+    return `<td><div class="pick" data-pos="${ESC(pos)}"><span class="draft-owner">${f?logoImg(f.id):''}<span>${ESC(f?.name||window.rname(p.roster_id))}</span></span><span class="draft-player-line">${pic}<strong class="player">${ESC(name)}</strong></span><span class="draft-player-meta"><b>${ESC(pos)}</b> · ${ESC(nflName(teamCode))}</span></div></td>`;
    }).join('')}</tr>`);
   }
   $('draftData').innerHTML=`<div class="board-scroll"><table class="draftboard"><thead><tr><th>RONDA</th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -197,14 +197,14 @@
   if(mode==='all'){
    const rows=D.franchises.filter(f=>f.id!==a).map(f=>{
     const s=statsFor(f.id);
-    return [`<span class="cellteam">${window.logoImg(f.id)}${ESC(f.name)}</span>`,s.now,s.old,s.games.map(g=>'S'+g.week).join(', ')||'—'];
+    return [`<span class="cellteam">${logoImg(f.id)}${ESC(f.name)}</span>`,s.now,s.old,s.games.map(g=>'S'+g.week).join(', ')||'—'];
    });
-   output.innerHTML=`<h3>${ESC(window.teamName(a))} frente a toda la LFA</h3><div class="tablewrap">${table(['Rival','Balance '+ACTIVE_SEASON,'Historial','Semanas jugadas'],rows)}</div>`;
+   output.innerHTML=`<h3>${ESC(teamName(a))} frente a toda la LFA</h3><div class="tablewrap">${table(['Rival','Balance '+ACTIVE_SEASON,'Historial','Semanas jugadas'],rows)}</div>`;
    return;
   }
   if(!window.franchise(b)||a===b){output.innerHTML='<p class="note">Elegí dos equipos distintos.</p>';return}
   const r=statsFor(b);
-  output.innerHTML=`<div class="rivalry-hero">${window.logoImg(a)}<strong>${ESC(window.teamName(a))}</strong><span>${ESC(r.now)}</span><strong>${ESC(window.teamName(b))}</strong>${window.logoImg(b)}</div><p class="rivalry-foot">${ACTIVE_SEASON} · ${r.games.length} cruces disputados · Historial registrado: ${ESC(r.old)}</p>`;
+  output.innerHTML=`<div class="rivalry-hero">${logoImg(a)}<strong>${ESC(teamName(a))}</strong><span>${ESC(r.now)}</span><strong>${ESC(teamName(b))}</strong>${logoImg(b)}</div><p class="rivalry-foot">${ACTIVE_SEASON} · ${r.games.length} cruces disputados · Historial registrado: ${ESC(r.old)}</p>`;
  };
  window.v4EnhanceHistory=function(){
   if(typeof prevHistory==='function')prevHistory();
@@ -217,26 +217,19 @@
     return {...v,index};
    }).sort((a,b)=>(Number.isFinite(b.index)?b.index:-Infinity)-(Number.isFinite(a.index)?a.index:-Infinity));
    rank.innerHTML=table(['#','Franquicia','Índice LFA','G–P histórico','Títulos','Fechas añadidas'],rows.map((v,i)=>[
-    i+1,`<span class="cellteam">${window.logoImg(v.f.id)}<strong>${ESC(v.f.name)}</strong></span>`,
+    i+1,`<span class="cellteam">${logoImg(v.f.id)}<strong>${ESC(v.f.name)}</strong></span>`,
     Number.isFinite(v.index)?fmt(v.index):'—',v.wins!=null?`${v.wins}–${v.losses??'—'}`:'—',window.titles(v.f.id),v.verifiedFromWeek8?String(v.deltaGames):'—'
    ]))+'<p class="ranking-foot">Índice LFA histórico · Base anterior más fechas regulares verificadas. Fórmula: victoria +10; playoffs 1.º/2.º +25 o 3.º/4.º +20; final +10; título +30; cada 250 PF +1; 7.º/8.º −15. Dividir por partidos de fase regular. Corte original: semana 8 de 2026. Se suman las fechas cerradas desde la semana 9 y los bonos de cierre confirmados. La base conserva sus dos decimales.</p>';
-  }
-  const historicRecords=$('verifiedRecords');if(historicRecords&&window.LFA_HISTORICAL_RECORDS){
-   const liveGames=live.ready?completedGames().filter(g=>g.type==='regular').map(g=>({year:ACTIVE_SEASON,week:g.week,a:assigned(live.rosters.find(r=>Number(r.roster_id)===g.a))?.id,b:assigned(live.rosters.find(r=>Number(r.roster_id)===g.b))?.id,pa:g.pa,pb:g.pb,type:g.type})).filter(g=>g.a&&g.b):[];
-   const regularEnd=Number(live.league?.settings?.playoff_week_start||15)-1;
-   const closed=live.ready&&live.currentWeek>regularEnd&&liveGames.length>=regularEnd*live.rosters.length/2;
-   const marks=window.LFA_HISTORICAL_RECORDS.compute(D,liveGames,ACTIVE_SEASON,closed);
-   historicRecords.innerHTML=['Palmarés y playoffs','Temporadas y rachas','Puntos y partidos','Finales','Antirrécords'].map(group=>'<section class="record-group '+(group==='Antirrécords'?'record-shame':'')+'"><h3>'+ESC(group)+'</h3><div class="grid three">'+marks.filter(m=>m.group===group).map(m=>'<article class="recordcard"><label>'+ESC(m.title)+'</label><b>'+ESC(m.value)+'</b><p>'+ESC(m.detail)+'</p>'+(m.note?'<small class="muted">'+ESC(m.note)+'</small>':'')+'</article>').join('')+'</div></section>').join('')+'<p class="muted small">Fuentes: historialFantasyV3.xlsx, guiones Draft Night 2026, playoffs confirmados por la liga y partidos regulares cerrados de Sleeper. Las fechas de récords están en el detalle, no en los títulos. Los puntajes antiguos son parciales: el mínimo y las diferencias se comparan entre marcadores documentados. Las semanas incompletas no se inventan. Se excluye 2018.</p>';
   }
  const archive=$('historicalStories');if(!archive)return;
   const stories=(D.editorial||[]).map(s=>({id:s.id,title:s.title,description:s.description,year:s.year,category:s.status==='historical_document_review'?'ARCHIVO EN REVISIÓN':`${s.year} · HISTORIA`}));
   const standings=Array.isArray(D.standings_2025)?D.standings_2025:[];
   const pick=(cmp)=>standings.length?standings.slice().sort(cmp)[0]:null;
   const topPF=pick((a,b)=>b.pf-a.pf),bottomPF=pick((a,b)=>a.pf-b.pf),worstPA=pick((a,b)=>b.pa-a.pa),bestDiff=pick((a,b)=>b.difference-a.difference);
-  if(topPF)stories.push({year:2025,title:'La ofensiva que hizo temblar la calculadora',description:`${window.teamName(topPF.franchise_id)} sumó ${fmt(topPF.pf)} puntos a favor en la fase regular de 2025. La planilla pidió vacaciones.`,category:'2025 · RÉCORD DE PUNTOS'});
-  if(bottomPF)stories.push({year:2025,title:'Un ataque en huelga de puntos',description:`${window.teamName(bottomPF.franchise_id)} terminó 2025 con ${fmt(bottomPF.pf)} puntos a favor: el menor total entre los ocho equipos.`,category:'2025 · NÚMEROS CRUELES'});
-  if(worstPA)stories.push({year:2025,title:'La defensa que recibió una lluvia de touchdowns',description:`A ${window.teamName(worstPA.franchise_id)} le anotaron ${fmt(worstPA.pa)} puntos en 2025: nadie recibió más durante aquella fase regular.`,category:'2025 · ANTIRRÉCORD'});
-  if(bestDiff)stories.push({year:2025,title:'La mayor diferencia… y aun así no garantiza la copa',description:`${window.teamName(bestDiff.franchise_id)} terminó con ${fmt(bestDiff.difference)} puntos de diferencia en 2025. Un colchón enorme en la fase regular.`,category:'2025 · DIFERENCIA'});
+  if(topPF)stories.push({year:2025,title:'La ofensiva que hizo temblar la calculadora',description:`${teamName(topPF.franchise_id)} sumó ${fmt(topPF.pf)} puntos a favor en la fase regular de 2025. La planilla pidió vacaciones.`,category:'2025 · RÉCORD DE PUNTOS'});
+  if(bottomPF)stories.push({year:2025,title:'Un ataque en huelga de puntos',description:`${teamName(bottomPF.franchise_id)} terminó 2025 con ${fmt(bottomPF.pf)} puntos a favor: el menor total entre los ocho equipos.`,category:'2025 · NÚMEROS CRUELES'});
+  if(worstPA)stories.push({year:2025,title:'La defensa que recibió una lluvia de touchdowns',description:`A ${teamName(worstPA.franchise_id)} le anotaron ${fmt(worstPA.pa)} puntos en 2025: nadie recibió más durante aquella fase regular.`,category:'2025 · ANTIRRÉCORD'});
+  if(bestDiff)stories.push({year:2025,title:'La mayor diferencia… y aun así no garantiza la copa',description:`${teamName(bestDiff.franchise_id)} terminó con ${fmt(bestDiff.difference)} puntos de diferencia en 2025. Un colchón enorme en la fase regular.`,category:'2025 · DIFERENCIA'});
   const finals=(D.seasons||[]).filter(s=>s.official&&s.final_score);
   const topFinal=finals.slice().sort((a,b)=>b.final_score.champion-a.final_score.champion)[0];
   const wide=finals.slice().sort((a,b)=>Math.abs(b.final_score.margin)-Math.abs(a.final_score.margin))[0];
@@ -245,7 +238,7 @@
   const legacy=Array.isArray(D.legacy_stats_review)?D.legacy_stats_review:[];
   const seasons=legacy.flatMap(s=>Object.entries(s.season_points||{}).filter(([y,pts])=>Number(y)>=2019&&Number(y)<=2024&&Number(pts)>0&&s.franchise_id).map(([year,pts])=>({year:Number(year),pts:Number(pts),franchise:s.franchise_id})));
   const high=seasons.sort((a,b)=>b.pts-a.pts)[0];
-  if(high)stories.push({year:high.year,title:'El año de los puntos imposibles',description:`El archivo de temporada registra ${fmt(high.pts)} puntos para ${window.teamName(high.franchise)} en ${high.year}. Una cifra enorme pendiente de cotejo definitivo.`,category:`${high.year} · MARCA DE ARCHIVO`});
+  if(high)stories.push({year:high.year,title:'El año de los puntos imposibles',description:`El archivo de temporada registra ${fmt(high.pts)} puntos para ${teamName(high.franchise)} en ${high.year}. Una cifra enorme pendiente de cotejo definitivo.`,category:`${high.year} · MARCA DE ARCHIVO`});
   stories.push({year:2018,title:'Antes de los anillos hubo una era salvaje',description:'Nuevos Santos levantó la copa de 2018, la prehistoria de la LFA. Aquella temporada no cuenta para el palmarés profesional iniciado en 2019.',category:'2018 · PREHISTORIA'});
   const seen=new Set(),unique=stories.sort((a,b)=>b.year-a.year).filter(s=>{const key=idKey(s.title);if(seen.has(key))return false;seen.add(key);return true});
   archive.innerHTML='<div class="oldpaper-banner"><span>HECHOS HISTÓRICOS · LA MEMORIA DE LA LFA</span><h2>EL ARCHIVO PROHIBIDO</h2><p>Rachas, ridículos, grandes noches y números que nadie pudo borrar</p></div><div class="paper-grid">'+unique.map((s,i)=>window.v4StoryArticle(editorialize(s),i)).join('')+'</div>';

@@ -79,6 +79,14 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false){
  best('Finales','Menor puntaje de un finalista',finals,s=>s.final_score.runner_up,finalDesc,-1);
  return cards;
 }
-if(typeof module==='object'&&module.exports)module.exports={compute};
-if(typeof window!=='undefined')window.LFA_HISTORICAL_RECORDS={compute};
+
+function render(data,games,year,closed){
+ const marks=compute(data,games,year,closed);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const groups=['Palmarés y playoffs','Temporadas y rachas','Puntos y partidos','Finales','Antirrécords'];
+ const display=m=>/Puntaje más (alto|bajo) en un partido/.test(m.title)?Number(m.value.replace(/\./g,'').replace(',','.')).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}):m.value;
+ return '<div class="records-summary"><span>'+marks.length+' marcas históricas · desde 2019</span><a href="#lfaRankingAnchor">Ir al ranking ↓</a></div>'+groups.map(group=>'<section class="record-group '+(group==='Antirrécords'?'record-shame':'')+'"><h3>'+esc(group)+'</h3><div class="record-compact-grid">'+marks.filter(m=>m.group===group).map(m=>'<article class="recordcard"'+(m.note?' title="'+esc(m.note)+'"':'')+'><label>'+esc(m.title)+'</label><b>'+esc(display(m))+'</b><p>'+esc(m.detail)+'</p></article>').join('')+'</div></section>').join('')+'<p class="records-source muted">Fuentes: archivo histórico de la LFA, guiones del Draft y partidos cerrados de Sleeper. Los puntajes antiguos son parciales; las marcas documentadas se actualizan con los resultados disponibles.</p>';
+}
+if(typeof module==='object'&&module.exports)module.exports={compute,render};
+if(typeof window!=='undefined')window.LFA_HISTORICAL_RECORDS={compute,render};
 })();
