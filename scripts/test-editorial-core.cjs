@@ -68,7 +68,8 @@ assert.equal(jokes.length,59,'El Diario debe contar con 59 situaciones distintas
 assert.equal(new Set(jokes.map(j=>j[0])).size,59,'No repetir historias de sátira');
 const html=fs.readFileSync('index.html','utf8'),edition=fs.readFileSync('edition.js','utf8');
 assert.ok(html.includes('src="lfa-editorial-core.js"'),'Motor editorial no incluido');
-assert.ok(html.indexOf('src="lfa-editorial-core.js"')<html.indexOf('src="enhancements.js"'),'Cargar antes del Diario');
+const editorialScript=html.search(/src="lfa-editorial-core\.js(?:\?[^"]*)?"/),enhancementsScript=html.search(/src="enhancements\.js(?:\?[^"]*)?"/);
+assert.ok(editorialScript>=0&&enhancementsScript>=0&&editorialScript<enhancementsScript,'Cargar antes del Diario');
 assert.ok(edition.includes('window.v4DailySatire().map(editorialize)'),'Las sátiras deben rotar');
 assert.ok(edition.includes('...window.generatedStories(),...(live.news||[])].map(editorialize)'),'Las noticias locales deben rotar');
 assert.ok(edition.includes('window.v4StoryArticle(editorialize(s),i)'),'Las crónicas históricas deben rotar');

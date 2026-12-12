@@ -70,7 +70,7 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
  best('Puntos y partidos','Partido más ajustado documentado',scoreGames.filter(g=>margin(g)>0),margin,pair,-1);
  best('Puntos y partidos','Mayor puntaje combinado documentado',scoreGames,g=>g.pa+g.pb,pair);
  const pf=(data.legacy_stats_review||[]).flatMap(r=>Object.entries(r.season_points||{}).filter(([y,p])=>+y<2026&&+y>=2019&&+p>0&&names[r.franchise_id]).map(([y,p])=>({id:r.franchise_id,year:+y,points:+p})));
- for(const [y,a] of Object.entries(data.archived_seasons||{}))if(+y>=2026)for(const r of a.standings||[])if(names[r.franchise_id]&&Number.isFinite(r.pf))pf.push({id:r.franchise_id,year:+y,points:r.pf});
+ for(const [y,a] of Object.entries(data.archived_seasons||{}))if(+y>=2026&&+y<activeYear)for(const r of a.standings||[])if(names[r.franchise_id]&&Number.isFinite(r.pf))pf.push({id:r.franchise_id,year:+y,points:r.pf});
  if(regularClosed)for(const id of activeIds){const g=currentGames.filter(g=>g.type==='regular'&&(g.a===id||g.b===id));if(g.length===ends[activeYear])pf.push({id,year:activeYear,points:g.reduce((n,g)=>n+(g.a===id?g.pa:g.pb),0)})}
  best('Puntos y partidos','Mayor PF en una temporada',pf,x=>x.points,desc);
  best('Antirrécords','Menor PF en una temporada documentada',pf,x=>x.points,desc,-1);
