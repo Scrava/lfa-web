@@ -341,7 +341,7 @@
   const ranked=D.franchises.slice().sort((a,b)=>titles(b.id)-titles(a.id)||a.name.localeCompare(b.name));
   target.innerHTML=ranked.map(f=>{
    const count=titles(f.id);
-   return `<div class="rank-row history-rings-row"><span class="inline-logo">${logoImg(f.id)}<strong>${esc(f.name)}</strong></span><span class="ring-display">${count?D.seasons.filter(s=>s.official&&s.champion_franchise_id===f.id).sort((a,b)=>a.year-b.year).map(s=>ringSvg(s.year)).join(''):'<small>Sin anillos</small>'}</span><b class="rings-number">${count}</b></div>`;
+   return `<div class="rank-row history-rings-row"><span class="inline-logo">${logoImg(f.id)}<strong>${esc(f.name)}</strong></span><span class="ring-display">${count?D.seasons.filter(s=>s.official&&s.champion_franchise_id===f.id).sort((a,b)=>a.year-b.year).map(s=>`<button type="button" class="history-ring-button" data-ring-open="${s.year}" aria-label="Ampliar anillo ${s.year}">${ringSvg(s.year)}<small>${s.year}</small></button>`).join(''):'<small>Sin anillos</small>'}</span><b class="rings-number">${count}</b></div>`;
   }).join('');
  }
  const oldRenderAll=window.renderAll;
