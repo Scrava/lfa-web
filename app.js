@@ -103,6 +103,7 @@ function render2026H2H(){const games=completedGames().filter(g=>g.type==='regula
  renderComparison();
 }
 function playerName(id){const p=live.players[String(id)];return p?.name||p?.full_name||[p?.first_name,p?.last_name].filter(Boolean).join(' ')||`Jugador #${id}`}
+function posBadge(pos){const p=String(pos||'—').toUpperCase();return `<span class="lfa-pos" data-position="${esc(p)}">${esc(p)}</span>`}
 function playerStatus(id){const p=live.players[String(id)];return p?.injury_status||p?.status||''}
 function typeName(type){return ({waiver:'Waiver',free_agent:'Agente libre',trade:'Trade'})[type]||type||'Movimiento'}
 function txDetail(t){const sides=new Map();const add=(rid,kind,item)=>{if(!sides.has(String(rid)))sides.set(String(rid),{adds:[],drops:[],picks:[],budget:[]});sides.get(String(rid))[kind].push(item)};
@@ -190,13 +191,13 @@ async function fetchPlayers(){
  // Si existe la copia diaria publicada, todos los visitantes usan la misma copia
  // y evitamos descargar el catálogo gigante desde Sleeper por cada usuario.
  try{const published=await jsonLocal('data/player_catalog.json');
-  if(published?.players&&published.generated_at&&Date.now()-new Date(published.generated_at).getTime()<48*3600e3){
-   live.players={...published.players,...live.players};renderTransactions();renderNews();renderDraft();return;
+  if(published?.players&&published.generated_at&&Date.now()-new Date(published.generated_at).getTime()<6*3600e3){
+   live.players={...live.players,...published.players};renderTransactions();renderNews();renderDraft();return;
   }
  }catch{}
- try{const cached=JSON.parse(localStorage.getItem('lfa_players_compact_v3')||'null');if(cached&&cached.at&&Date.now()-cached.at<24*3600e3){live.players={...cached.data,...live.players};renderTransactions();renderNews();renderDraft();return;}}catch{}
+ try{const cached=JSON.parse(localStorage.getItem('lfa_players_compact_v3')||'null');if(cached&&cached.at&&Date.now()-cached.at<6*3600e3){live.players={...live.players,...cached.data};renderTransactions();renderNews();renderDraft();return;}}catch{}
  // Solo primera prueba/despliegue sin sincronizador: una descarga por navegador cada 24 horas.
- try{const all=await api('players/nfl',45000),mini={};for(const [id,p] of Object.entries(all||{})){mini[id]={name:p.full_name||`${p.first_name||''} ${p.last_name||''}`.trim(),position:p.position,injury_status:p.injury_status,team:p.team}}live.players={...mini,...live.players};
+ try{const all=await api('players/nfl',45000),mini={};for(const [id,p] of Object.entries(all||{})){mini[id]={name:p.full_name||`${p.first_name||''} ${p.last_name||''}`.trim(),position:p.position,injury_status:p.injury_status,team:p.team}}live.players={...live.players,...mini};
  try{localStorage.setItem('lfa_players_compact_v3',JSON.stringify({at:Date.now(),data:mini}))}catch{}
  renderTransactions();renderNews();renderDraft();
  }catch(e){console.warn('[LFA] El catálogo de jugadores no estuvo disponible',e.message)}

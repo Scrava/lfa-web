@@ -219,9 +219,18 @@
    rank.innerHTML=table(['#','Franquicia','Índice LFA','G–P histórico','Títulos'],rows.map((v,i)=>[
     i+1,`<span class="cellteam">${window.logoImg(v.f.id)}<strong>${ESC(v.f.name)}</strong></span>`,
     Number.isFinite(v.index)?fmt(v.index):'—',v.wins!=null?`${v.wins}–${v.losses??'—'}`:'—',window.titles(v.f.id)
-   ]))+'<p class="ranking-foot">Índice LFA histórico · Cifras provisionales en revisión.</p>';
+   ]))+'<p class="ranking-foot">Índice LFA histórico · Base anterior más fechas regulares verificadas. Fórmula: victoria +10; playoffs 1.º/2.º +25 o 3.º/4.º +20; final +10; título +30; cada 250 PF +1; 7.º/8.º −15. Dividir por partidos de fase regular. Bonos históricos sin detalle individual: índice provisional.</p>';
   }
-  const archive=$('historicalStories');if(!archive)return;
+  const historicRecords=$('verifiedRecords');if(historicRecords){
+ const seasons=D.seasons.filter(s=>s.official&&s.final_score), archiveRows=D.legacy_stats_review||[];
+ const yearPoints=archiveRows.flatMap(r=>Object.entries(r.season_points||{}).filter(([y,p])=>Number(y)<ACTIVE_SEASON&&Number(p)>0).map(([y,p])=>({year:y,pf:Number(p),name:r.franchise_id?teamName(r.franchise_id):r.source_manager_name+' (archivo sin vincular)'})));
+ const max=yearPoints.slice().sort((a,b)=>b.pf-a.pf)[0],min=yearPoints.slice().sort((a,b)=>a.pf-b.pf)[0];
+ const biggest=seasons.slice().sort((a,b)=>b.final_score.champion-a.final_score.champion)[0],closest=seasons.slice().sort((a,b)=>a.final_score.margin-b.final_score.margin)[0],wide=seasons.slice().sort((a,b)=>b.final_score.margin-a.final_score.margin)[0];
+ const totals=archiveRows.map(r=>({name:r.franchise_id?teamName(r.franchise_id):r.source_manager_name,pts:Object.entries(r.season_points||{}).filter(([y])=>Number(y)<ACTIVE_SEASON).reduce((n,[,p])=>n+Number(p||0),0)})).sort((a,b)=>b.pts-a.pts);
+ const cards=[['Mayor PF en una temporada cerrada',max?fmt(max.pf):'—',max?max.name+' · '+max.year:'Archivo parcial'],['Menor PF en una temporada cerrada',min?fmt(min.pf):'—',min?min.name+' · '+min.year:'Archivo parcial'],['Mayor PF acumulado antes de '+ACTIVE_SEASON,totals[0]?fmt(totals[0].pts):'—',totals[0]?.name||'—'],['Mayor puntaje de campeón en una final',biggest?fmt(biggest.final_score.champion):'—',biggest?biggest.champion_name+' · '+biggest.year:'—'],['Final más ajustada',closest?fmt(closest.final_score.margin):'—',closest?closest.champion_name+' vs '+closest.runner_up_name+' · '+closest.year:'—'],['Mayor diferencia en una final',wide?fmt(wide.final_score.margin):'—',wide?wide.champion_name+' · '+wide.year:'—'],['Más campeonatos',String(Math.max(...D.franchises.map(f=>titles(f.id)))),D.franchises.filter(f=>titles(f.id)===Math.max(...D.franchises.map(x=>titles(x.id)))).map(f=>f.name).join(' y ')]];
+ historicRecords.innerHTML=cards.map(([l,n,f])=>'<div class="recordcard"><label>'+ESC(l)+'</label><b>'+ESC(n)+'</b><p>'+ESC(f)+'</p></div>').join('')+'<p class="muted small">Marcas de temporadas y finales documentadas desde 2019. Los PF históricos proceden del archivo disponible; no equivalen a una base completa de partidos semanales.</p>';
+ }
+ const archive=$('historicalStories');if(!archive)return;
   const stories=(D.editorial||[]).map(s=>({id:s.id,title:s.title,description:s.description,year:s.year,category:s.status==='historical_document_review'?'ARCHIVO EN REVISIÓN':`${s.year} · HISTORIA`}));
   const standings=Array.isArray(D.standings_2025)?D.standings_2025:[];
   const pick=(cmp)=>standings.length?standings.slice().sort(cmp)[0]:null;

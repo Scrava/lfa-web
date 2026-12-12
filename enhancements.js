@@ -216,9 +216,15 @@ async function v4FetchProjections(){
 }
 
 function v4RenderTransactions(){
- const val=$('transactionWeek').value,type=$('transactionFilter').value;
+ const val=$('transactionWeek').value,type=$('transactionFilter').value,team=$('transactionTeam')?.value||'all';
  const all=val==='all',week=Number(val);
  let items=(all?transactionsList():live.transactions[week]||[]).filter(t=>t.status==='complete'&&(type==='all'||t.type===type)).sort((a,b)=>(b.status_updated||b.created||0)-(a.status_updated||a.created||0));
+ const involved=t=>new Set([...(t.roster_ids||[]),...Object.values(t.adds||{}),...Object.values(t.drops||{}),...(t.draft_picks||[]).flatMap(p=>[p.owner_id,p.previous_owner_id]),...(t.waiver_budget||[]).flatMap(b=>[b.receiver,b.sender])].filter(x=>x!=null).map(String));
+ const allOps=[...new Map(transactionsList().map((t,i)=>[t.transaction_id||('op-'+i),t])).values()];
+ const picker=$('transactionTeam');
+ if(picker){const chosen=picker.value;const opts='<option value="all">Todos los equipos</option>'+sortedRosters().map(r=>'<option value="'+esc(r.roster_id)+'">'+esc(rname(r.roster_id))+'</option>').join('');if(picker.innerHTML!==opts){picker.innerHTML=opts;if([...picker.options].some(o=>o.value===chosen))picker.value=chosen}}
+ if(team!=='all')items=items.filter(t=>involved(t).has(team));
+ const counts=$('marketCounts');if(counts)counts.innerHTML=table(['Equipo','Movimientos','Trades'],sortedRosters().map(r=>{const ops=allOps.filter(t=>involved(t).has(String(r.roster_id)));return [rchip(r.roster_id),ops.length,ops.filter(t=>t.type==='trade').length]}));
  $('transactionData').innerHTML=items.length?`<p class="muted small">${items.length} operaciones · ${all?'Toda la temporada':`Semana ${week}`}</p>`+items.map(txDetail).join(''):`<div class="empty">No se registraron operaciones completas en ${all?'la temporada':`la semana ${week}`}.</div>`;
  const recent=transactionsList().slice(0,3);$('homeMoves').innerHTML=recent.length?recent.map(txDetail).join(''):'<div class="empty">Sin movimientos completados.</div>';
 }
@@ -333,7 +339,7 @@ function v4ShowFranchise(id){
  const current=live.rosters.find(r=>assigned(r)?.id===id),now=current?record(current):null;
  $('franchiseDetail').innerHTML=`<div class="franchise-profile"><div class="franchise-profile-head">${logoImg(id)}<div><div class="eyetop">PERFIL DE FRANQUICIA</div><h2>${esc(f.name)}</h2><p>General Manager: <strong>${esc(f.manager)}</strong>${f.debut_year?' · Desde '+f.debut_year:''}</p></div></div>
  <div class="franchise-summary"><div><span>TÍTULOS</span><strong>${titles(id)}</strong></div><div><span>FINALES</span><strong>${finals(id)}</strong></div><div><span>RÉCORD ACTUAL</span><strong>${now?`${now.wins}–${now.losses}`:'—'}</strong></div><div><span>HISTÓRICO*</span><strong>${recordLegacy?.wins!=null?`${recordLegacy.wins}–${recordLegacy.losses??'?'}`:'—'}</strong></div></div>
- <div class="grid two spaced"><div class="franchise-section"><h3>Palmarés</h3><p><b>Campeonatos:</b> ${champion.length?champion.join(', '):'Sin campeonatos'}</p><p><b>Subcampeonatos:</b> ${runner.length?runner.join(', '):'Sin subcampeonatos registrados'}</p></div><div class="franchise-section"><h3>Rendimiento por temporada</h3><p><b>${f.debut_year?'Año de ingreso:': '2025:'}</b> ${f.debut_year?'Debut en '+f.debut_year:regular?`${regular.wins} G – ${regular.losses} P · ${fmt(regular.pf)} PF`:'Sin registros completos'}</p><p><b>Actual:</b> ${now?`${fmt(now.pf)} PF · ${fmt(now.pa)} PA`:'Esperando resultados'}</p></div></div>
+ <div class="grid two spaced"><div class="franchise-section"><h3>Palmarés</h3><p><b>Campeonatos:</b> ${champion.length?champion.join(', '):'Sin campeonatos'}</p><p><b>Subcampeonatos:</b> ${runner.length?runner.join(', '):'Sin subcampeonatos registrados'}</p></div><div class="franchise-section"><h3>Rendimiento por temporada</h3><div class="tablewrap">${table(['Año','G–P','PF','PA','Logro'],Array.from({length:ACTIVE_SEASON-2019+1},(_,i)=>ACTIVE_SEASON-i).map(y=>{const s=y===ACTIVE_SEASON?now:y===2025?regular:D.archived_seasons?.[String(y)]?.standings?.find(x=>x.franchise_id===id);const old=recordLegacy?.source?.season_points?.[String(y)];const pf=s?.pf??(old>0?old:null);return [y,s?`${s.wins}–${s.losses}`:'—',fmt(pf),fmt(s?.pa),champion.includes(y)?'Campeón':runner.includes(y)?'Finalista':pf==null?'Sin registro':'—']}))}</div><p class="muted small">Los años sin datos completos muestran —. Los puntos del archivo anterior están sujetos a revisión.</p></div></div>
  <small class="muted">*Récord histórico provisional.</small></div>`;
 }
 
@@ -348,7 +354,7 @@ function v4RenderSeasons(){
   return;
  }
  if(year===2025){const rows=D.standings_2025.map(r=>[r.rank,logoImg(r.franchise_id)+esc(teamName(r.franchise_id)),r.wins,r.losses,fmt(r.pf),fmt(r.pa)]);$('seasonRecords').innerHTML=`<div class="tablewrap">${table(['#','Equipo','G','P','PF','PA'],rows)}</div>`;return}
- const rows=(D.legacy_stats_review||[]).filter(r=>r.franchise_id&&r.season_points?.[year]!=null&&Number(r.season_points[year])>0).sort((a,b)=>Number(b.season_points[year])-Number(a.season_points[year])).map((r,i)=>[i+1,logoImg(r.franchise_id)+esc(teamName(r.franchise_id)),fmt(Number(r.season_points[year]))]);
+ const rows=(D.legacy_stats_review||[]).filter(r=>r.season_points?.[year]!=null&&Number(r.season_points[year])>0).sort((a,b)=>Number(b.season_points[year])-Number(a.season_points[year])).map((r,i)=>[i+1,(r.franchise_id?logoImg(r.franchise_id)+esc(teamName(r.franchise_id)):esc(r.source_manager_name)+' · archivo sin vincular'),fmt(Number(r.season_points[year]))]);
  $('seasonRecords').innerHTML=`<div class="tablewrap">${table(['#','Franquicia','Puntos a favor registrados'],rows)}</div><p class="muted small">Para este año no hay resultados semanales completos en el archivo disponible.</p>`;
 }
 
@@ -372,6 +378,7 @@ function v4Init(){
  window.fetchPlayers=async function(){await oldFetchPlayers();v4RenderRosters();v4RenderMatchups();v4RenderNews()};
  const tx=$('transactionWeek');if(tx&&!tx.querySelector('option[value="all"]'))tx.insertAdjacentHTML('afterbegin','<option value="all">Todas las semanas</option>');
  tx?.addEventListener('change',ev=>{if(tx.value==='all'){ev.stopImmediatePropagation();v4RenderTransactions()}},true);
+ $('transactionTeam')?.addEventListener('change',v4RenderTransactions);
  const h2h=$('h2hMode');h2h?.addEventListener('change',v4RenderComparison);
  $('seasonRecordYear')?.addEventListener('change',v4RenderSeasons);
  document.addEventListener('click',e=>{

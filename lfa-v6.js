@@ -162,7 +162,7 @@
    const player=`<span class="roster-player-cell">${espnLogo(p.team,'roster-nfl-shield')}<strong>${esc(playerName(id))}</strong>${health}</span>`;
    const total=season.ready&&Object.hasOwn(season.points,id)?numeric(season.points[id]):'—';
    const rank=season.ready?esc(season.ranks[id]||'—'):'—';
-   return [`<span class="lineup-slot">${role}</span>`,`<b>${pos}</b>`,player,esc(p.team||'FA'),`<strong class="ppr-total">${total}</strong>`,`<b class="ppr-rank">${rank}</b>`];
+   return [`<span class="lineup-slot">${role}</span>`,posBadge(p.position),player,esc(p.team||'FA'),`<strong class="ppr-total">${total}</strong>`,`<b class="ppr-rank">${rank}</b>`];
   });
   box.innerHTML=`<div class="roster-switcher">${tabs}</div><div class="roster-header"><div><span class="eyetop">PLANTEL ${ACTIVE_SEASON}</span><h2>${rchip(current.roster_id)}</h2><p>${players.length} jugadores · ${starts.length} titulares · ${reserve.size} en reserva</p></div><span class="chip">PPR · ${season.ready?'Temporada ${ACTIVE_SEASON}':'Consultando estadísticas'}</span></div><div class="tablewrap roster-table">${table(['Rol','Pos.','Jugador','NFL','PTS PPR '+ACTIVE_SEASON,'Rank PPR'],rows)}</div><p class="roster-ranking-note">${season.ready?'Clasificación por posición entre jugadores NFL con estadísticas PPR registradas.':'Las estadísticas PPR están pendientes de la fuente; los valores no disponibles se muestran como —.'}</p>`;
  };
@@ -174,7 +174,7 @@
   const rival=projRow?.haveSchedule?(projRow.opponents[teamCode(p.team)]||'DESCANSA'):'—';
   const health=statusLabel(p.injury_status);
   return [`<span class="lineup-slot">${esc(role)}</span>`,
-   `<span class="game-player">${espnLogo(p.team,'game-nfl-shield')}<span><strong>${esc(playerName(pid))}</strong><small>${esc(p.position||'')} · ${esc(p.team||'FA')}${health?' · '+esc(health):''}</small></span></span>`,
+   `<span class="game-player">${espnLogo(p.team,'game-nfl-shield')}<span><strong>${esc(playerName(pid))}</strong><small>${posBadge(p.position)} · ${esc(p.team||'FA')}${health?' · '+esc(health):''}</small></span></span>`,
    `<span class="nfl-opponent">${esc(rival)}</span>`,
    Number.isFinite(value)?numeric(value):'—',
    Number.isFinite(projection)?numeric(projection):'—'];
@@ -328,7 +328,7 @@
     const pl=live.players[pid]||{},name=[p.metadata?.first_name,p.metadata?.last_name].filter(Boolean).join(' ')||playerName(pid);
     const pos=p.metadata?.position||pl.position||'—';
     const team=p.metadata?.team||pl.team;
-    return `<td><div class="pick"><span class="draft-owner">${f?logoImg(f.id):''}<span>${esc(f?.name||rname(p.roster_id))}</span></span><span class="draft-player-line">${espnLogo(team,'draft-nfl-shield')}<strong class="player">${esc(name)}</strong></span><span class="draft-player-meta"><b>${esc(pos)}</b> · ${esc(teamCode(team)||'NFL')}</span></div></td>`;
+    return `<td><div class="pick"><span class="draft-owner">${f?logoImg(f.id):''}<span>${esc(f?.name||rname(p.roster_id))}</span></span><span class="draft-player-line">${espnLogo(team,'draft-nfl-shield')}<strong class="player">${esc(name)}</strong></span><span class="draft-player-meta">${posBadge(pos)} · ${esc(teamCode(team)||'NFL')}</span></div></td>`;
    }).join('')+'</tr>');
   }
   $('draftData').innerHTML=`<div class="board-scroll"><table class="draftboard"><thead><tr><th>RONDA</th>${owners.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
