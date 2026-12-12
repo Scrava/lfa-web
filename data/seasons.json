@@ -24,7 +24,12 @@
       "margin": 43.26
     },
     "editorial": "El debut de la era profesional: Latuf levanta el primer título.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "tiburoncin"
+    ],
+    "playoff_source": "Confirmación del usuario 12/12/2026",
+    "inactive_semifinalists": 1
   },
   {
     "year": 2020,
@@ -40,7 +45,12 @@
       "margin": 34.88
     },
     "editorial": "Gaspi inaugura su vitrina con una final de 174,22 puntos.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "tiburoncin",
+      "cougars"
+    ],
+    "playoff_source": "Confirmación del usuario 12/12/2026"
   },
   {
     "year": 2021,
@@ -56,7 +66,12 @@
       "margin": 24.92
     },
     "editorial": "Scrava campeón y una final recordada por los 55,6 puntos de Ja’Marr Chase.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "all-bros",
+      "tiburoncin"
+    ],
+    "playoff_source": "Confirmación del usuario 12/12/2026"
   },
   {
     "year": 2022,
@@ -72,7 +87,12 @@
       "margin": 40.12
     },
     "editorial": "El campeonato de Emilio, atravesado por la suspensión del partido de Buffalo.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "cougars",
+      "all-bros"
+    ],
+    "playoff_source": "Confirmación del usuario 12/12/2026"
   },
   {
     "year": 2023,
@@ -88,7 +108,12 @@
       "margin": 0.76
     },
     "editorial": "Juani le gana a Nehue por apenas 0,76; la cicatriz más famosa de la liga.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "scravengers",
+      "boom-or-bust"
+    ],
+    "playoff_source": "Confirmación del usuario 12/12/2026"
   },
   {
     "year": 2024,
@@ -104,7 +129,12 @@
       "margin": 9.74
     },
     "editorial": "Fantasy Gods consigue su segunda estrella.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "scravengers",
+      "boom-or-bust"
+    ],
+    "playoff_source": "Confirmación del usuario 12/12/2026"
   },
   {
     "year": 2025,
@@ -120,6 +150,11 @@
       "margin": 4.9
     },
     "editorial": "All Bros consigue la segunda corona frente al equipo de mejor récord en fase regular.",
-    "source": "LFA guion histórico / finales aportadas"
+    "source": "LFA guion histórico / finales aportadas",
+    "semifinalist_franchise_ids": [
+      "fantasy-gods",
+      "scravengers"
+    ],
+    "playoff_source": "Tabla 2025 y final documentadas"
   }
 ]

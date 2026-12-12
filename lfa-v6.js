@@ -239,7 +239,7 @@
   const homePairs=matchupPairs(live.currentWeek);
   $('homeGames').innerHTML=homePairs.length?homePairs.map(([a,b])=>`<div class="matchbox"><button class="match-open" type="button" data-home-match="${esc(a.matchup_id)}"><div class="matchline">${rchip(a.roster_id)}<b>${a.points==null?'—':numeric(Number(a.points))}</b></div><div class="divider"></div><div class="matchline">${rchip(b.roster_id)}<b>${b.points==null?'—':numeric(Number(b.points))}</b></div><span class="open-indicator">Abrir partido ↗</span></button></div>`).join(''):'<div class="empty">Sin enfrentamientos publicados.</div>';
  };
- function ringSvg(year=ACTIVE_SEASON){if(year>=2019&&year<=2026)return `<span class="lfa-ring-lockup lfa-photo-ring" data-ring-year="${year}" title="Anillo LFA ${year}"><img src="assets/ring-${year}.webp" class="lfa-ring-icon" alt="Anillo LFA ${year}" loading="lazy"></span>`;return `<span class="lfa-ring-lockup" role="img" aria-label="Anillo de campeón con escudo oficial LFA"><img src="assets/lfa-championship-ring.svg" class="lfa-ring-icon" alt="" aria-hidden="true" loading="lazy"><span class="lfa-ring-crest-window" aria-hidden="true"><img src="assets/lfa.webp" class="lfa-ring-official-crest" alt="" loading="lazy"></span></span>`}
+ function ringSvg(year=ACTIVE_SEASON){if(year>=2019&&year<=2026)return `<span class="lfa-ring-lockup lfa-photo-ring" data-ring-year="${year}" title="Anillo LFA ${year}"><img src="assets/${year===2026?'ring-2026':'lfa-'+year}.webp" class="lfa-ring-icon" alt="Anillo LFA ${year}" loading="lazy" ${year<2026?`onerror="this.onerror=null;this.src='assets/ring-${year}.webp';this.classList.add('ring-fallback')"`:''}></span>`;return `<span class="lfa-ring-lockup" role="img" aria-label="Anillo de campeón con escudo oficial LFA"><img src="assets/lfa-championship-ring.svg" class="lfa-ring-icon" alt="" aria-hidden="true" loading="lazy"><span class="lfa-ring-crest-window" aria-hidden="true"><img src="assets/lfa.webp" class="lfa-ring-official-crest" alt="" loading="lazy"></span></span>`}
 
  window.v4RenderBracket=function(){
   // La temporada 2026 conserva EXACTAMENTE el diseño vigente de cuatro clasificados.
@@ -349,6 +349,17 @@
  const oldRenderHistory=window.renderHistory;
  if(typeof oldRenderHistory==='function')window.renderHistory=function(...args){const r=oldRenderHistory(...args);paintRings();return r};
  document.addEventListener('click',event=>{
+   const ring=event.target.closest('[data-ring-open]');
+   if(ring){const year=Number(ring.dataset.ringOpen);if(!Number.isInteger(year)||year<2019||year>2025)return;
+    const dialog=document.getElementById('ringViewer');if(!dialog)return;
+    const img=dialog.querySelector('img');const thumb=ring.querySelector('img');
+    img.src=thumb?.currentSrc||thumb?.src||'assets/lfa-'+year+'.webp';img.alt='Anillo LFA '+year;
+    dialog.querySelector('h2').textContent='Anillo de campeón · '+year;
+    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+    return;
+   }
+   const close=event.target.closest('[data-ring-close]');if(close){const dialog=document.getElementById('ringViewer');if(dialog?.close)dialog.close();else dialog?.removeAttribute('open');return;}
+   if(event.target.id==='ringViewer'){if(event.target.close)event.target.close();else event.target.removeAttribute('open');return;}
   if(event.target.closest('[data-close-match]')){
    window.LFA_V4.openMatch=null;
    window.v4RenderMatchups();

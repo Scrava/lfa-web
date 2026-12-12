@@ -110,7 +110,7 @@ const transaction=windowObj.txDetail({type:'waiver',status:'complete',adds:{[add
 assert.ok(transaction.includes('Jugador de prueba (DET)'),'El mercado no identifica equipo NFL');
 windowObj.renderStandings();
 assert.ok(el('titleChart').innerHTML.includes('lfa-ring-icon'),'Historia no utiliza anillos');
-for(const year of [2019,2020,2021,2022,2023,2024,2025])assert.ok(el('titleChart').innerHTML.includes('assets/ring-'+year+'.webp'),'Falta anillo histórico '+year);
+for(const year of [2019,2020,2021,2022,2023,2024,2025])assert.ok(el('titleChart').innerHTML.includes('assets/lfa-'+year+'.webp'),'Falta anillo histórico '+year);
 assert.ok(el('rosterGrid').innerHTML.includes('data-position='),'Faltan etiquetas de posición');
 assert.ok(el('playoffView').innerHTML.includes('assets/ring-2026.webp'),'Rumbo a playoffs debe usar la foto oficial 2026');
 assert.ok(!el('titleChart').innerHTML.includes('seahawks'),'Anillo no debe utilizar logos de NFL');
