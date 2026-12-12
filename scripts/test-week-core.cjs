@@ -22,7 +22,8 @@ for(const [iso,expected] of cases){
 assert.equal(core.resolveWeek({season:2027,status:'pre_draft'},d('2027-11-09T14:00:00Z')),1);
 assert.equal(core.calendarWeek(2027,d('2027-09-14T03:00:00Z')),2);
 const html=fs.readFileSync('index.html','utf8');
-assert.ok(html.indexOf('src="lfa-week-core.js"')<html.indexOf('src="app.js"'),'La semana se carga antes que la aplicación');
+const weekScript=html.search(/src="lfa-week-core\.js(?:\?[^"]*)?"/),appScript=html.search(/src="app\.js(?:\?[^"]*)?"/);
+assert.ok(weekScript>=0&&appScript>=0&&weekScript<appScript,'La semana se carga antes que la aplicación');
 const app=fs.readFileSync('app.js','utf8');
 assert.ok(app.includes('currentWeek:computedWeek(snap.league,snap.nfl)'),'El respaldo también debe corregirse');
 assert.ok(app.includes('wasViewingCurrent&&week!==old.currentWeek'),'La vista debe avanzar al pasar de fecha');
