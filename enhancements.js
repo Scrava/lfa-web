@@ -335,7 +335,7 @@ function v4EnhanceHistory(){
  const all=[...stories,...finals].sort((a,b)=>b.year-a.year);
  $('historicalStories').innerHTML='<div class="oldpaper-banner"><span>EL ARCHIVO · DESDE 2019</span><h2>CRÓNICAS DE OTRA ÉPOCA</h2><p>Glorias, humillaciones y rachas que dejaron huella en la LFA</p></div><div class="paper-grid">'+all.map((s,i)=>v4StoryArticle({...s,category:`${s.year} · ARCHIVO`,updated_at:null},i)).join('')+'</div>';
  const historic=v4HistoricalRows().filter(v=>v.wins!=null).sort((a,b)=>(b.score??0)-(a.score??0));
- $('legacyRanks').innerHTML=`<div class="tablewrap">${table(['#','Franquicia','Índice*','G–P acumulado'],historic.map((r,i)=>[i+1,logoImg(r.f.id)+esc(r.f.name),Number.isFinite(r.score)?fmt(r.score):'—',`${r.wins}–${r.losses??'—'}`]))}</div><p class="muted small">Ranking histórico provisional.</p>`;
+ $('legacyRanks').innerHTML=`<div class="tablewrap">${table(['#','Franquicia','Índice*','G–P acumulado'],historic.map((r,i)=>[i+1,logoImg(r.f.id)+esc(r.f.name),Number.isFinite(r.score)?fmt(r.score):'—',`${r.wins}–${r.losses??'—'}`]))}</div>`;
  const el=$('historicalOverall');if(el)el.innerHTML=`<div class="tablewrap">${table(['Franquicia','G','P','% victorias','Último agregado'],historic.map(r=>[logoImg(r.f.id)+esc(r.f.name),r.wins,r.losses??'—',r.rate==null?'—':`${fmt(r.rate)}%`,r.newcomer?'Desde '+r.f.debut_year:r.verifiedFromWeek8?(r.deltaGames?`+${r.deltaGames} fechas`:'Hasta semana 8'):'Pendiente']))}</div><p class="muted small">Récord histórico provisional.</p>`;
 }
 function v4ShowFranchise(id){

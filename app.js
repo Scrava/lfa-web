@@ -62,11 +62,29 @@ function renderHistoricalRecords(){
  const el=$('verifiedRecords'),engine=window.LFA_HISTORICAL_RECORDS;
  if(!el||!engine?.render||!live.ready)return;
  try{
-  const games=completedGames().filter(g=>g.type==='regular').map(g=>({year:ACTIVE_SEASON,week:g.week,a:assigned(roster(g.a))?.id,b:assigned(roster(g.b))?.id,pa:g.pa,pb:g.pb,type:'regular'})).filter(g=>g.a&&g.b);
+  const id=rid=>assigned(roster(rid))?.id;
+  const raw=completedGames();
+  const games=raw.map(g=>({year:ACTIVE_SEASON,week:g.week,a:id(g.a),b:id(g.b),pa:g.pa,pb:g.pb,type:g.type})).filter(g=>g.a&&g.b);
   const end=Number(live.league?.settings?.playoff_week_start||15)-1;
-  const closed=live.currentWeek>end&&games.length>=end*live.rosters.length/2;
-  if(!games.length&&Number(el.dataset.closedGames||0)>0)return;
-  el.innerHTML=engine.render(D,games,ACTIVE_SEASON,closed);el.dataset.closedGames=String(games.length);
+  const reg=games.filter(g=>g.type==='regular');
+  const closed=live.currentWeek>end&&live.rosters.length>0&&live.rosters.every(r=>{const f=id(r.roster_id);return f&&new Set(reg.filter(g=>g.a===f||g.b===f).map(g=>g.week)).size===end});
+  const state={};
+  if(closed){
+   const ranks=sortedRosters();state.last_id=id(ranks.at(-1)?.roster_id);
+   const bracket=live.bracket||[],finals=bracket.filter(g=>Number(g.p)===1),final=finals.length===1?finals[0]:null;
+   const participants=[...new Set(bracket.flatMap(g=>[g.t1,g.t2]).filter(x=>x!=null).map(id).filter(Boolean))];
+   const expected=Number(live.league?.settings?.playoff_teams||4);
+   // No contar una clasificación mientras los cruces del cuadro todavía no estén confirmados.
+   if(participants.length===expected)state.playoff_ids=participants;
+   if(final){
+    state.finalists=[final.t1,final.t2].filter(x=>x!=null).map(id).filter(Boolean);
+    state.semifinalists=bracket.filter(g=>Number(g.r)===Number(final.r)-1&&g.w!=null&&g.l!=null).map(g=>id(g.l)).filter(Boolean);
+    const c=id(final.w),r=id(final.l),match=raw.filter(g=>g.type==='playoffs'&&[g.a,g.b].includes(Number(final.w))&&[g.a,g.b].includes(Number(final.l))).at(-1);
+    if(c&&r&&match){const winner=match.a===Number(final.w)?match.pa:match.pb,loser=match.a===Number(final.l)?match.pa:match.pb;if(winner>loser)state.final={champion_franchise_id:c,runner_up_franchise_id:r,champion_name:teamName(c),runner_up_name:teamName(r),final_score:{champion:winner,runner_up:loser}}}
+   }
+  }
+  if(games.length<Number(el.dataset.closedGames||0))return;
+  el.innerHTML=engine.render(D,games,ACTIVE_SEASON,closed,state);el.dataset.closedGames=String(games.length);
  }catch(e){console.warn('[LFA] Récords históricos: se conserva la versión publicada.',e)}
 }
 function renderHistory(){const seasons=D.seasons.filter(s=>s.official),ranking=D.franchises.slice().sort((a,b)=>titles(b.id)-titles(a.id)||a.name.localeCompare(b.name));

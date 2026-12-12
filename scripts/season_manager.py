@@ -344,6 +344,15 @@ def update_archive_files(year, archive, D):
         "editorial": "Final verificada por Sleeper; resultados y Draft conservados en el archivo.",
         "source": "Sleeper API, winners_bracket + matchups",
     }
+    bracket = archive.get("snapshot", {}).get("bracket") or []
+    mapping = archive.get("roster_to_franchise") or {}
+    playoff_ids = sorted({mapping[str(g[k])] for g in bracket for k in ("t1", "t2") if g.get(k) is not None and str(g[k]) in mapping})
+    final_round = next((int(g.get("r") or 0) for g in bracket if int(g.get("p") or 0) == 1), 0)
+    semifinalists = sorted({mapping[str(g["l"])] for g in bracket if final_round > 1 and int(g.get("r") or 0) == final_round - 1 and g.get("l") is not None and g.get("w") is not None and str(g["l"]) in mapping})
+    if playoff_ids:
+        season["playoff_franchise_ids"] = playoff_ids
+    if semifinalists:
+        season["semifinalist_franchise_ids"] = semifinalists
     seasons = read_json(DATA / "seasons.json")
     if any(int(s["year"]) == year for s in seasons):
         raise ValueError("Ya figura la temporada " + str(year) + " en palmarés")
@@ -362,7 +371,7 @@ def update_archive_files(year, archive, D):
     D["legacy_h2h_review"] = updated
     D.setdefault("archived_seasons", {})[str(year)] = {
         "league_id": archive["league_id"], "standings": archive["standings"],
-        "final": archive["final"], "status": archive["status"],
+        "final": archive["final"], "games": archive["games"], "status": archive["status"],
         "source": archive["source"],
     }
     # El nuevo archivo es accesible aunque siga activa la liga anterior.

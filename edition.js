@@ -219,7 +219,7 @@
    rank.innerHTML=table(['#','Franquicia','Índice LFA','G–P histórico','Títulos','Fechas añadidas'],rows.map((v,i)=>[
     i+1,`<span class="cellteam">${logoImg(v.f.id)}<strong>${ESC(v.f.name)}</strong></span>`,
     Number.isFinite(v.index)?fmt(v.index):'—',v.wins!=null?`${v.wins}–${v.losses??'—'}`:'—',window.titles(v.f.id),v.verifiedFromWeek8?String(v.deltaGames):'—'
-   ]))+'<p class="ranking-foot">Índice LFA histórico · Base anterior más fechas regulares verificadas. Fórmula: victoria +10; playoffs 1.º/2.º +25 o 3.º/4.º +20; final +10; título +30; cada 250 PF +1; 7.º/8.º −15. Dividir por partidos de fase regular. Corte original: semana 8 de 2026. Se suman las fechas cerradas desde la semana 9 y los bonos de cierre confirmados. La base conserva sus dos decimales.</p>';
+   ]));
   }
  const archive=$('historicalStories');if(!archive)return;
   const stories=(D.editorial||[]).map(s=>({id:s.id,title:s.title,description:s.description,year:s.year,category:s.status==='historical_document_review'?'ARCHIVO EN REVISIÓN':`${s.year} · HISTORIA`}));
