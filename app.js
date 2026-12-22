@@ -93,7 +93,13 @@ function renderHistoricalRecords(){
    });
    const streaks=engine.currentStreaks(D,complete,ACTIVE_SEASON,closed,state);
    section.querySelector('.streak-grid').innerHTML=streaks.map(s=>
-    `<article><h3>${esc(s.title)}</h3><strong>${s.count}</strong><p>${s.teams.map(esc).join(' / ')}</p><small>${esc(s.span)}</small></article>`
+    `<article><h3>${esc(s.title)}</h3>
+     <div class="streak-pair">
+      <div><span>Vigente</span><strong>${s.count}</strong>
+       <p>${s.teams.map(esc).join(' / ')}</p><small>${esc(s.span)}</small></div>
+      <div class="streak-peak"><span>Máximo histórico</span><strong>${s.record.count}</strong>
+       ${s.record.holders.map(h=>`<p>${esc(h.team)}</p><small>${esc(h.span)}</small>`).join('')}</div>
+     </div></article>`
    ).join('');
    const last=complete.at(-1);
    section.querySelector('.streak-cutoff').textContent=last
