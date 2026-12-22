@@ -101,7 +101,7 @@ function renderHistoricalRecords(){
   const end=Number(live.league?.settings?.playoff_week_start||15)-1;
   const reg=games.filter(g=>g.type==='regular');
   const closed=live.currentWeek>end&&live.rosters.length>0&&live.rosters.every(r=>{const f=id(r.roster_id);return f&&new Set(reg.filter(g=>g.a===f||g.b===f).map(g=>g.week)).size===end});
-  const state={};
+  const state={totals:window.LFA_RIVALRIES?.totals()};
   if(closed){
    const ranks=sortedRosters();state.last_id=id(ranks.at(-1)?.roster_id);
    const bracket=live.bracket||[],finals=bracket.filter(g=>Number(g.p)===1),final=finals.length===1?finals[0]:null;
