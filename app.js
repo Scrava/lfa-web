@@ -92,13 +92,14 @@ function renderHistoricalRecords(){
     return new Set(week.flatMap(m=>[m.a,m.b])).size===live.rosters.length;
    });
    const streaks=engine.currentStreaks(D,complete,ACTIVE_SEASON,closed,state);
+   const holders=items=>items.map(h=>`<p>${esc(h.team)}</p><small>${esc(h.span)}</small>`).join('');
    section.querySelector('.streak-grid').innerHTML=streaks.map(s=>
     `<article><h3>${esc(s.title)}</h3>
      <div class="streak-pair">
       <div><span>Vigente</span><strong>${s.count}</strong>
-       <p>${s.teams.map(esc).join(' / ')}</p><small>${esc(s.span)}</small></div>
+       ${holders(s.details||[{team:s.teams.join(' / '),span:s.span}])}</div>
       <div class="streak-peak"><span>Máximo histórico</span><strong>${s.record.count}</strong>
-       ${s.record.holders.map(h=>`<p>${esc(h.team)}</p><small>${esc(h.span)}</small>`).join('')}</div>
+       ${holders(s.record.holders)}</div>
      </div></article>`
    ).join('');
    const last=complete.at(-1);
