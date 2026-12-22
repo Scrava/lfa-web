@@ -110,9 +110,11 @@
  }
  function marks(){
   const top=Math.min(Number(live.league?.settings?.playoff_teams||4),live.rosters.length);
+  const sorted=sortedRosters(),po=postseason();
+  const inPlayoffs=i=>po.participants.length?po.participants.includes(assigned(sorted[i])?.id):i<top;
   const rows=[...$('homeLive').querySelectorAll('.rank-row')];
   rows.forEach((row,i)=>{
-   const qualified=i<top,slot=row.querySelector('.inline-logo');
+   const qualified=inPlayoffs(i),slot=row.querySelector('.inline-logo');
    row.classList.toggle('playoff-spot',qualified);
    // El espacio del indicador es idéntico para los ocho equipos.
    // Va dentro de la columna del nombre, nunca como tercer hijo de la fila.
@@ -127,8 +129,8 @@
   });
   const tableRows=[...$('standingsLive').querySelectorAll('tbody tr')];
   tableRows.forEach((row,i)=>{
-   row.classList.toggle('playoff-spot',i<top);
-   if(i<top&&!row.querySelector('.playoff-gold-marker'))
+   row.classList.toggle('playoff-spot',inPlayoffs(i));
+   if(inPlayoffs(i)&&!row.querySelector('.playoff-gold-marker'))
     row.children[1]?.insertAdjacentHTML('afterbegin','<span class="playoff-gold-marker" title="Puesto de playoffs">◆</span>');
   });
   const last=$('liveStats').querySelector('.stat:last-child');
@@ -258,6 +260,22 @@
     <div class="playoff-mini-grid">${roundMarkup}</div>
     <div class="playoff-final-note">${ringSvg()} <b>FINAL · POR EL ANILLO LFA</b></div>
     <div class="playoff-shortlist">${group.map((r,i)=>`<span class="playoff-shortlist-team"><b>${i+1}</b>${rchip(r.roster_id)}</span>`).join('')}</div>`;
+   return;
+  }
+  if(ACTIVE_SEASON===2026){
+   const po=postseason();
+   const chip=fid=>`<span class="cellteam">${logoImg(fid)}${esc(teamName(fid))}</span>`;
+   const title=document.querySelector('.playoff-panel h3');
+   if(title)title.textContent='Playoffs 2026';
+   const legend=document.querySelector('.playoff-legend');
+   if(legend)legend.textContent='◆ Clasificados a playoffs';
+   const rows=po.semis.map((pair,i)=>`<div class="mini-semifinal"><small>SEMIFINAL ${i+1}</small><div>${pair.map(chip).join('<span class="playoff-vs">VS</span>')}</div></div>`).join('');
+   const final=po.finalists.length?po.finalists.map(chip).join('<span class="playoff-vs"> VS </span>'):'Por definir';
+   $('playoffView').innerHTML=`<div class="playoff-mini-head">${ringSvg()}<span>CUADRO OFICIAL DE SLEEPER</span></div>
+    <div class="playoff-mini-grid">${rows}</div>
+    <div class="playoff-final-note">${ringSvg()} <b>FINAL · POR EL ANILLO LFA</b></div>
+    <div class="playoff-shortlist">${final}</div>
+    ${po.winner?'<div class="playoff-final-note"><b>Campeón · '+esc(teamName(po.winner))+'</b></div>':''}`;
    return;
   }
   const group=sortedRosters().slice(0,4),bracket=Array.isArray(live.bracket)?live.bracket:[];
