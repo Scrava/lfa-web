@@ -273,6 +273,11 @@ function v4RenderComparison(){
 }
 
 function v4HistoricalRows(){
+ const totals=window.LFA_RIVALRIES?.totals();
+ return v4IndexRows().map(row=>({...row,...(totals?.[row.f.id]||{wins:null,losses:null,rate:null,games:null})}));
+}
+// Conservar el denominador original del índice de fase regular.
+function v4IndexRows(){
  const source=D.legacy_stats_review||[],finished=ACTIVE_SEASON===2026&&live.ready?completedGames().filter(g=>g.type==='regular'):[];
  const before=finished.filter(g=>g.week>=1&&g.week<=8),after=finished.filter(g=>g.week>8);
  return D.franchises.map(f=>{
@@ -336,7 +341,7 @@ function v4EnhanceHistory(){
  $('historicalStories').innerHTML='<div class="oldpaper-banner"><span>EL ARCHIVO · DESDE 2019</span><h2>CRÓNICAS DE OTRA ÉPOCA</h2><p>Glorias, humillaciones y rachas que dejaron huella en la LFA</p></div><div class="paper-grid">'+all.map((s,i)=>v4StoryArticle({...s,category:`${s.year} · ARCHIVO`,updated_at:null},i)).join('')+'</div>';
  const historic=v4HistoricalRows().filter(v=>v.wins!=null).sort((a,b)=>(b.score??0)-(a.score??0));
  $('legacyRanks').innerHTML=`<div class="tablewrap">${table(['#','Franquicia','Índice*','G–P acumulado'],historic.map((r,i)=>[i+1,logoImg(r.f.id)+esc(r.f.name),Number.isFinite(r.score)?fmt(r.score):'—',`${r.wins}–${r.losses??'—'}`]))}</div>`;
- const el=$('historicalOverall');if(el)el.innerHTML=`<div class="tablewrap">${table(['Franquicia','G','P','% victorias','Último agregado'],historic.map(r=>[logoImg(r.f.id)+esc(r.f.name),r.wins,r.losses??'—',r.rate==null?'—':`${fmt(r.rate)}%`,r.newcomer?'Desde '+r.f.debut_year:r.verifiedFromWeek8?(r.deltaGames?`+${r.deltaGames} fechas`:'Hasta semana 8'):'Pendiente']))}</div><p class="muted small">Récord histórico provisional.</p>`;
+ const el=$('historicalOverall');if(el)el.innerHTML=`<div class="tablewrap">${table(['Franquicia','G','P','% victorias','Último agregado'],historic.map(r=>[logoImg(r.f.id)+esc(r.f.name),r.wins,r.losses??'—',r.rate==null?'—':`${fmt(r.rate)}%`,r.newcomer?'Desde '+r.f.debut_year:r.verifiedFromWeek8?(r.deltaGames?`+${r.deltaGames} fechas`:'Hasta semana 8'):'Pendiente']))}</div><p class="muted small">El G–P histórico suma fase regular y playoffs de Paternidades.</p>`;
 }
 function v4ShowFranchise(id){
  document.querySelectorAll('[data-franchise]').forEach(b=>b.classList.toggle('selected',b.dataset.franchise===id));
@@ -345,9 +350,9 @@ function v4ShowFranchise(id){
  const {wins:champion,seconds:runner,playoffs,finals:finalYears}=franchiseHonors(id),regular=D.standings_2025.find(s=>s.franchise_id===id);
  const current=live.rosters.find(r=>assigned(r)?.id===id),now=current?record(current):null;
  $('franchiseDetail').innerHTML=`<div class="franchise-profile"><div class="franchise-profile-head">${logoImg(id)}<div><div class="eyetop">PERFIL DE FRANQUICIA</div><h2>${esc(f.name)}</h2><p>General Manager: <strong>${esc(f.manager)}</strong>${f.debut_year?' · Desde '+f.debut_year:''}</p></div></div>
- <div class="franchise-summary"><div><span>TÍTULOS</span><strong>${titles(id)}</strong></div><div><span>FINALES</span><strong>${finals(id)}</strong></div><div><span>RÉCORD ACTUAL</span><strong>${now?`${now.wins}–${now.losses}`:'—'}</strong></div><div><span>HISTÓRICO*</span><strong>${recordLegacy?.wins!=null?`${recordLegacy.wins}–${recordLegacy.losses??'?'}`:'—'}</strong></div></div>
+ <div class="franchise-summary"><div><span>TÍTULOS</span><strong>${titles(id)}</strong></div><div><span>FINALES</span><strong>${finals(id)}</strong></div><div><span>RÉCORD ACTUAL</span><strong>${now?`${now.wins}–${now.losses}`:'—'}</strong></div><div><span>G–P HISTÓRICO*</span><strong>${recordLegacy?.wins!=null?`${recordLegacy.wins}–${recordLegacy.losses??'?'}`:'—'}</strong></div></div>
  <div class="franchise-season-layout spaced"><div class="franchise-section franchise-honors"><h3>Palmarés</h3><p><b>Campeonatos:</b> ${champion.length?champion.join(', '):'Sin campeonatos'}</p><p><b>Subcampeonatos:</b> ${runner.length?runner.join(', '):'Sin subcampeonatos registrados'}</p><p><b>Clasificaciones a playoffs:</b> ${playoffs.length} · ${playoffs.join(', ')||'Sin clasificaciones'}</p>${champion.length?'<div class="franchise-rings"><h4>Anillos de campeón</h4><div class="franchise-ring-grid">'+champion.map(y=>'<button type="button" class="franchise-ring-button" data-ring-open="'+y+'" aria-label="Ampliar anillo '+y+'"><span class="lfa-ring-lockup lfa-photo-ring" data-ring-year="'+y+'"><img src="assets/lfa-'+y+'.webp" alt="Anillo '+y+'" loading="lazy" onerror="this.onerror=null;this.src=\'assets/ring-'+y+'.webp\';this.classList.add(\'ring-fallback\')"></span><b>'+y+'</b></button>').join('')+'</div></div>':''}</div><div class="franchise-section"><h3>Rendimiento por temporada</h3><div class="tablewrap">${table(['Año','G–P','PF','PA','Logro'],Array.from({length:ACTIVE_SEASON-2019+1},(_,i)=>ACTIVE_SEASON-i).map(y=>{const s=y===ACTIVE_SEASON?now:y===2025?regular:D.archived_seasons?.[String(y)]?.standings?.find(x=>x.franchise_id===id);const old=recordLegacy?.source?.season_points?.[String(y)];const pf=s?.pf??(old>0?old:null);return [y,s?`${s.wins}–${s.losses}`:'—',fmt(pf),fmt(s?.pa),champion.includes(y)?'Campeón':runner.includes(y)?'Subcampeón':finalYears.includes(y)?'Finalista':playoffs.includes(y)?'Playoffs':pf==null?'Sin registro':'—']}))}</div><p class="muted small">Los años sin datos completos muestran —. Los puntos del archivo anterior están sujetos a revisión.</p></div></div>
- <small class="muted">*Récord histórico provisional.</small></div>`;
+ <small class="muted">*El G–P histórico suma fase regular y playoffs de Paternidades.</small></div>`;
 }
 
 function v4RenderSeasons(){
