@@ -35,9 +35,31 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
  const finalYears=id=>seasons.filter(s=>s.champion_franchise_id===id||s.runner_up_franchise_id===id||(s.finalist_franchise_ids||[]).includes(id)).map(s=>s.year);
  const semiYears=id=>seasons.filter(s=>(s.semifinalist_franchise_ids||[]).includes(id)).map(s=>s.year);
  const runnerYears=id=>seasons.filter(s=>s.runner_up_franchise_id===id).map(s=>s.year);
- const seq=(ys)=>{const result=[];let run=[];for(const y of [...new Set(ys)].sort((a,b)=>a-b)){if(run.length&&y!==run.at(-1)+1){result.push(run);run=[]}run.push(y)}if(run.length)result.push(run);return result.sort((a,b)=>b.length-a.length)[0]||[]};
+ const sequences=(ys)=>{const result=[];let run=[];for(const y of [...new Set(ys)].sort((a,b)=>a-b)){if(run.length&&y!==run.at(-1)+1){result.push(run);run=[]}run.push(y)}if(run.length)result.push(run);return result.sort((a,b)=>b.length-a.length)};
+ const seq=ys=>sequences(ys)[0]||[];
  const range=ys=>ys.length===1?String(ys[0]):ys.length?ys[0]+'–'+ys.at(-1):'—';
+ const per=activeIds.map(id=>{const play=playoffYears(id), missed=yearList.filter(y=>y>=(debut[id]||2019)&&!play.includes(y));const losses=yearly.filter(x=>x.id===id&&x.losses>x.wins).map(x=>x.year);return {id,titles:titleYears(id),play,finals:finalYears(id),semis:semiYears(id),runners:runnerYears(id),missed,losses,playRun:seq(play),missRun:seq(missed),lossRun:seq(losses)}});
+ const streaks=[];for(const id of activeIds){let run=null,prev=null;const own=games.filter(g=>g.a===id||g.b===id).sort((a,b)=>a.year-b.year||a.week-b.week);for(const g of own){const k=g.winner===id?'W':g.loser===id?'L':null;const continuous=prev&&(g.year===prev.year&&g.week===prev.week+1||g.year===prev.year+1&&prev.week===ends[prev.year]&&g.week===1);const duplicate=own.filter(x=>x.year===g.year&&x.week===g.week).length>1;if(!k||duplicate||!run||run.k!==k||!continuous){if(run)streaks.push(run);run=null}if(k&&!duplicate){if(!run)run={id,k,n:0,start:g,end:g};run.n++;run.end=g}prev=g}if(run)streaks.push(run)}
  if(activeOnly){
+  const historical={};
+  function maximum(key,runs){
+   const count=Math.max(0,...runs.map(r=>r.n));
+   const holders=runs.filter(r=>r.n===count&&count>0).map(r=>({team:name(r.id),span:r.span}));
+   historical[key]={count,holders};
+  }
+  for(const [key,k] of [['wins','W'],['losses','L']]){
+   maximum(key,streaks.filter(r=>r.k===k).map(r=>({
+    id:r.id,n:r.n,span:r.start.year===r.end.year
+     ? 'S'+r.start.week+'–'+r.end.week+' · '+r.end.year
+     : 'S'+r.start.week+' '+r.start.year+' → S'+r.end.week+' '+r.end.year
+   })));
+  }
+  for(const [key,years] of Object.entries({
+   qualified:r=>r.play,missed:r=>r.missed,negative:r=>r.losses,
+   positive:r=>yearly.filter(y=>y.id===r.id&&y.wins>y.losses).map(y=>y.year)
+  })){
+   maximum(key,per.flatMap(r=>sequences(years(r)).map(run=>({id:r.id,n:run.length,span:range(run)}))));
+  }
   const playoffEnd=yearList.at(-1);
   const regularEnd=regularClosed?activeYear:activeYear-1;
   const latest=games.slice().sort((a,b)=>b.year-a.year||b.week-a.week)[0];
@@ -69,7 +91,7 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
    const count=Math.max(0,...rows.map(r=>r[key].n));
    if(!count)return;
    const tied=rows.filter(r=>r[key].n===count);
-   cards.push({key,title,count,teams:tied.map(r=>name(r.id)),span:tied[0][key].span,until});
+   cards.push({key,title,count,record:historical[key],teams:tied.map(r=>name(r.id)),span:tied[0][key].span,until});
   }
   leaders('wins','Victorias seguidas',label(latest.year,latest.week));
   leaders('losses','Derrotas seguidas',label(latest.year,latest.week));
@@ -79,7 +101,6 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
   leaders('negative','Temporadas con récord perdedor',regularEnd);
   return cards;
  }
- const per=activeIds.map(id=>{const play=playoffYears(id), missed=yearList.filter(y=>y>=(debut[id]||2019)&&!play.includes(y));const losses=yearly.filter(x=>x.id===id&&x.losses>x.wins).map(x=>x.year);return {id,titles:titleYears(id),play,finals:finalYears(id),semis:semiYears(id),runners:runnerYears(id),missed,losses,playRun:seq(play),missRun:seq(missed),lossRun:seq(losses)}});
  const teamYears=(x,ys)=>name(x.id)+' · '+(ys.length?ys.join(', '):'—');
  best('Palmarés y playoffs','Más campeonatos',per,x=>x.titles.length,x=>teamYears(x,x.titles));
  best('Palmarés y playoffs','Más finales disputadas',per,x=>x.finals.length,x=>teamYears(x,x.finals));
@@ -98,7 +119,6 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
  if(regularClosed&&!hasArchive&&seasonState.last_id&&names[seasonState.last_id]){let row=last.find(x=>x.id===seasonState.last_id);if(!row){row={id:seasonState.last_id,years:[]};last.push(row)}row.years.push(activeYear)}
  best('Antirrécords','Más últimos puestos documentados',last,x=>x.years.length,x=>teamYears(x,x.years),1,num,'Últimos puestos confirmados; no se presume un desempate sin tabla.');
  best('Antirrécords','Más últimos puestos consecutivos',last,x=>seq(x.years).length,x=>name(x.id)+' · '+range(seq(x.years)),1,num,'Archivo del Draft y tablas finales disponibles.');
- const streaks=[];for(const id of activeIds){let run=null,prev=null;const own=games.filter(g=>g.a===id||g.b===id).sort((a,b)=>a.year-b.year||a.week-b.week);for(const g of own){const k=g.winner===id?'W':g.loser===id?'L':null;const continuous=prev&&(g.year===prev.year&&g.week===prev.week+1||g.year===prev.year+1&&prev.week===ends[prev.year]&&g.week===1);const duplicate=own.filter(x=>x.year===g.year&&x.week===g.week).length>1;if(!k||duplicate||!run||run.k!==k||!continuous){if(run)streaks.push(run);run=null}if(k&&!duplicate){if(!run)run={id,k,n:0,start:g,end:g};run.n++;run.end=g}prev=g}if(run)streaks.push(run)}
  const streakDetail=x=>name(x.id)+' · '+x.start.year+' S'+x.start.week+' → '+x.end.year+' S'+x.end.week;
  best('Temporadas y rachas','Racha de victorias más larga',streaks.filter(x=>x.k==='W'),x=>x.n,streakDetail);
  best('Antirrécords','Racha de derrotas más larga',streaks.filter(x=>x.k==='L'),x=>x.n,streakDetail);
