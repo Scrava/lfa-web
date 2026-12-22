@@ -54,8 +54,41 @@ function nav(page){if(!document.querySelector(`.view[data-view="${page}"]`))retu
 }
 document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page||b.dataset.go)));
 $('refresh').addEventListener('click',()=>connect(true));
-function titles(id){return D.seasons.filter(s=>s.official&&s.champion_franchise_id===id).length}
-function finals(id){return D.seasons.filter(s=>s.official&&(s.champion_franchise_id===id||s.runner_up_franchise_id===id)).length}
+// Cuadro confirmado el 22/12. Permite abrir las fichas incluso con el respaldo de la semana 15.
+function postseason(){
+ const start=Number(live.league?.settings?.playoff_week_start||16);
+ const bracket=live.bracket||[],final=bracket.find(g=>Number(g.p)===1);
+ const id=rid=>rid==null?null:assigned(roster(rid))?.id;
+ const expected=Number(live.league?.settings?.playoff_teams||4);
+ const all=[...new Set(bracket.flatMap(g=>[id(g.t1),id(g.t2)]).filter(Boolean))];
+ const confirmed=live.currentWeek>=start&&(!live.snapshot||live.snapshotWeek>=start)&&all.length===expected;
+ const fallback=ACTIVE_SEASON===2026?[['tiburoncin','scravengers'],['boom-or-bust','fantasy-evils']]:[];
+ const semis=confirmed?bracket.filter(g=>Number(g.r)===Number(final?.r||2)-1&&g.p==null).map(g=>[id(g.t1),id(g.t2)]).filter(pair=>pair.every(Boolean)):fallback;
+ const participants=confirmed?all:fallback.flat();
+ const finalists=confirmed&&final?[id(final.t1),id(final.t2)].filter(f=>participants.includes(f)):[];
+ const winner=id(final?.w),loser=id(final?.l);
+ const decided=winner&&loser&&winner!==loser&&finalists.includes(winner)&&finalists.includes(loser);
+ return {start,semis,participants,finalists,winner:decided?winner:null,loser:decided?loser:null};
+}
+function franchiseHonors(id){
+ const playoffs=new Set(),wins=new Set(),seconds=new Set(),appearances=new Set();
+ function add(y,won,second,finalist,qualified){
+  if(won)wins.add(y);
+  if(second)seconds.add(y);
+  if(won||second||finalist)appearances.add(y);
+  if(won||second||finalist||qualified)playoffs.add(y);
+ }
+ for(const s of D.seasons.filter(s=>s.official)){
+  add(Number(s.year),s.champion_franchise_id===id,s.runner_up_franchise_id===id,
+   s.finalist_franchise_ids?.includes(id),s.playoff_franchise_ids?.includes(id)||s.semifinalist_franchise_ids?.includes(id));
+ }
+ const po=postseason();
+ if(!D.seasons.some(s=>s.official&&Number(s.year)===ACTIVE_SEASON&&s.champion_franchise_id))
+  add(ACTIVE_SEASON,po.winner===id,po.loser===id,po.finalists.includes(id),po.participants.includes(id));
+ return {playoffs:[...playoffs],wins:[...wins],seconds:[...seconds],finals:[...appearances]};
+}
+function titles(id){return franchiseHonors(id).wins.length}
+function finals(id){return franchiseHonors(id).finals.length}
 function championRow(s){return `<div class="champ-row"><span class="year">${s.year}</span>${logoImg(s.champion_franchise_id)}<div><strong>${esc(s.champion_name)}</strong><small>vs ${esc(s.runner_up_name)} · ${esc(s.editorial)}</small></div><span class="score">${fmt(s.final_score.champion)} – ${fmt(s.final_score.runner_up)}</span></div>`}
 function storyHtml(s,liveStory=false){let over=liveStory?`${esc(s.category||'NOTICIA')} · ${ACTIVE_SEASON}`:`${s.year} · ${s.type==='folklore'?'FOLKLORE':'CRÓNICA HISTÓRICA'}`;return `<article class="storycard"><div class="overline">${over}</div><h3>${esc(s.title)}</h3><p>${esc(s.description||s.body||'')}</p><div class="fact">${esc(s.fact||s.source||'')}</div>${liveStory?`<div class="date">${esc(s.updated_at?dt(new Date(s.updated_at).getTime()):'Fuente: Sleeper')}</div>`:''}</article>`}
 function renderHistoricalRecords(){
@@ -111,20 +144,33 @@ function renderHistoricalRecords(){
   el.innerHTML=engine.render(D,games,ACTIVE_SEASON,closed,state);el.dataset.closedGames=String(games.length);
  }catch(e){console.warn('[LFA] Récords históricos: se conserva la versión publicada.',e)}
 }
-function renderHistory(){const seasons=D.seasons.filter(s=>s.official),ranking=D.franchises.slice().sort((a,b)=>titles(b.id)-titles(a.id)||a.name.localeCompare(b.name));
- $('championsList').innerHTML='<div class="tablewrap archive-tables">'+table(['Año','Campeón','Subcampeón','Final'],seasons.slice().reverse().map(s=>[s.year,`<span class="cellteam">${s.champion_franchise_id?logoImg(s.champion_franchise_id):''}<strong>${esc(s.champion_name||'—')}</strong></span>`,esc(s.runner_up_name||'—'),s.final_score?`${fmt(s.final_score.champion)} – ${fmt(s.final_score.runner_up)}`:'—']))+'</div>';
- $('titleChart').innerHTML=ranking.map(f=>`<div class="rank-row"><span class="inline-logo">${logoImg(f.id)} <b>${esc(f.name)}</b></span><div class="meter"><i style="width:${titles(f.id)/2*100}%"></i></div><em>${titles(f.id)}</em></div>`).join('');
- $('champRank').innerHTML=ranking.map((f,i)=>`<div class="rank-row"><span class="inline-logo"><span class="muted">${i+1}.</span>${logoImg(f.id)}<b>${esc(f.name)}</b></span><em>${titles(f.id)} título${titles(f.id)===1?'':'s'}</em></div>`).join('');
- $('legacyRanks').innerHTML=D.legacy_rankings_review.slice().sort((a,b)=>b.legacy_score-a.legacy_score).map((v,i)=>`<div class="rank-row"><span>${i+1}. <b>${esc(v.manager_source)}</b></span><em>${fmt(v.legacy_score)}</em></div>`).join('');
- $('standings2025').innerHTML=table(['#','Equipo','G','P','PF','PA','Dif.'],D.standings_2025.map(s=>[s.rank,`<span class="cellteam">${logoImg(s.franchise_id)}${esc(teamName(s.franchise_id))}</span>`,s.wins,s.losses,fmt(s.pf),fmt(s.pa),(s.difference>=0?'+':'')+fmt(s.difference)]));
+function renderHistory(){renderHonors();
  renderHistoricalRecords();
- $('franchiseGrid').innerHTML=D.franchises.map(f=>`<button type="button" class="teamcard" data-franchise="${esc(f.id)}">${logoImg(f.id)}<b>${esc(f.name)}</b><span>${esc(f.manager)} · ${titles(f.id)} título${titles(f.id)!==1?'s':''}</span></button>`).join('');
- document.querySelectorAll('[data-franchise]').forEach(b=>b.addEventListener('click',()=>showFranchise(b.dataset.franchise)));
+ renderFranchiseGrid();
  showFranchise('all-bros');
  $('historicalStories').innerHTML=D.editorial.map(s=>storyHtml(s,false)).join('');
  $('h2hTable').innerHTML=table(['Franquicia A','Franquicia B','RS A–B','PO A–B'],D.legacy_h2h_review.map(h=>[`<span class="cellteam">${logoImg(h.franchise_a_id)}${esc(teamName(h.franchise_a_id))}</span>`,`<span class="cellteam">${logoImg(h.franchise_b_id)}${esc(teamName(h.franchise_b_id))}</span>`,`${h.regular_wins_a}–${h.regular_wins_b}`,`${h.playoff_wins_a}–${h.playoff_wins_b}`]));
  const options=D.franchises.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');$('h2hA').innerHTML=options;$('h2hB').innerHTML=options;$('h2hA').value='all-bros';$('h2hB').value='scravengers';
  $('h2hA').addEventListener('change',renderComparison);$('h2hB').addEventListener('change',renderComparison);renderComparison();
+}
+function renderHonors(){
+ const seasons=D.seasons.filter(s=>s.official),po=postseason();
+ if(po.winner&&!seasons.some(s=>s.year===ACTIVE_SEASON)){
+  const game=completedGames().find(g=>g.week===po.start+1&&g.type==='playoffs');
+  const first=game&&assigned(roster(game.a))?.id===po.winner;
+  seasons.push({year:ACTIVE_SEASON,champion_franchise_id:po.winner,champion_name:teamName(po.winner),runner_up_name:teamName(po.loser),
+   final_score:game?{champion:first?game.pa:game.pb,runner_up:first?game.pb:game.pa}:null});
+ }
+ const ranking=D.franchises.slice().sort((a,b)=>titles(b.id)-titles(a.id)||a.name.localeCompare(b.name));
+ $('championsList').innerHTML='<div class="tablewrap archive-tables">'+table(['Año','Campeón','Subcampeón','Final'],seasons.slice().reverse().map(s=>[s.year,`<span class="cellteam">${s.champion_franchise_id?logoImg(s.champion_franchise_id):''}<strong>${esc(s.champion_name||'—')}</strong></span>`,esc(s.runner_up_name||'—'),s.final_score?`${fmt(s.final_score.champion)} – ${fmt(s.final_score.runner_up)}`:'—']))+'</div>';
+ $('titleChart').innerHTML=ranking.map(f=>`<div class="rank-row"><span class="inline-logo">${logoImg(f.id)} <b>${esc(f.name)}</b></span><div class="meter"><i style="width:${titles(f.id)/Math.max(1,titles(ranking[0].id))*100}%"></i></div><em>${titles(f.id)}</em></div>`).join('');
+ $('champRank').innerHTML=ranking.map((f,i)=>`<div class="rank-row"><span class="inline-logo"><span class="muted">${i+1}.</span>${logoImg(f.id)}<b>${esc(f.name)}</b></span><em>${titles(f.id)} título${titles(f.id)===1?'':'s'}</em></div>`).join('');
+ $('legacyRanks').innerHTML=D.legacy_rankings_review.slice().sort((a,b)=>b.legacy_score-a.legacy_score).map((v,i)=>`<div class="rank-row"><span>${i+1}. <b>${esc(v.manager_source)}</b></span><em>${fmt(v.legacy_score)}</em></div>`).join('');
+ $('standings2025').innerHTML=table(['#','Equipo','G','P','PF','PA','Dif.'],D.standings_2025.map(s=>[s.rank,`<span class="cellteam">${logoImg(s.franchise_id)}${esc(teamName(s.franchise_id))}</span>`,s.wins,s.losses,fmt(s.pf),fmt(s.pa),(s.difference>=0?'+':'')+fmt(s.difference)]));
+}
+function renderFranchiseGrid(){
+ $('franchiseGrid').innerHTML=D.franchises.map(f=>`<button type="button" class="teamcard" data-franchise="${esc(f.id)}">${logoImg(f.id)}<b>${esc(f.name)}</b><span>${esc(f.manager)} · ${titles(f.id)} título${titles(f.id)!==1?'s':''}</span>${franchiseHonors(f.id).playoffs.includes(ACTIVE_SEASON)?`<span class="chip">Playoffs ${ACTIVE_SEASON}</span>`:""}</button>`).join('');
+ document.querySelectorAll('[data-franchise]').forEach(b=>b.addEventListener('click',()=>showFranchise(b.dataset.franchise)));
 }
 function showFranchise(id){document.querySelectorAll('[data-franchise]').forEach(b=>b.classList.toggle('selected',b.dataset.franchise===id));const f=franchise(id);if(!f)return;
  const won=D.seasons.filter(s=>s.official&&s.champion_franchise_id===id).map(s=>s.year),runners=D.seasons.filter(s=>s.official&&s.runner_up_franchise_id===id).map(s=>s.year),s=D.standings_2025.find(x=>x.franchise_id===id);
@@ -133,8 +179,8 @@ function showFranchise(id){document.querySelectorAll('[data-franchise]').forEach
 }
 function selectedH2H(){const a=$('h2hA').value,b=$('h2hB').value;return D.legacy_h2h_review.find(h=>[h.franchise_a_id,h.franchise_b_id].includes(a)&&[h.franchise_a_id,h.franchise_b_id].includes(b));}
 function completedGames(){const games=[];const current=live.currentWeek;for(const [wk,rows] of Object.entries(live.matchups)){const week=Number(wk);if(week>=current||!Array.isArray(rows))continue;
- const groups={};rows.forEach(r=>{if(r.matchup_id!=null)(groups[r.matchup_id]??=[]).push(r)});
- for(const pair of Object.values(groups)){if(pair.length!==2||pair.some(x=>x.points==null))continue;
+ if(live.snapshot&&live.snapshotWeek&&week>=live.snapshotWeek)continue;
+ for(const pair of matchupPairs(week)){if(pair.length!==2||pair.some(x=>x.points==null))continue;
   const [a,b]=pair;if(!Number.isFinite(Number(a.points))||!Number.isFinite(Number(b.points)))continue;
   games.push({week,a:Number(a.roster_id),b:Number(b.roster_id),pa:Number(a.points),pb:Number(b.points),type:week<Number(live.league?.settings?.playoff_week_start||15)?'regular':'playoffs'});
  }}return games.sort((x,y)=>x.week-y.week)}
@@ -188,7 +234,18 @@ function renderDraft(){if(!live.draft){$('draftData').innerHTML='<div class="emp
  }
  $('draftData').innerHTML=`<p class="muted small">Estado: ${esc(live.draft.status||'—')} · Formato: ${esc(live.draft.type||'—')}. Deslizá el tablero de izquierda a derecha para recorrer los ocho equipos.</p><div class="board-scroll"><table class="draftboard"><thead><tr><th>RONDA</th>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
-function matchupPairs(w){const groups={};for(const r of live.matchups[w]||[]){if(r.matchup_id==null)continue;(groups[r.matchup_id]??=[]).push(r)}return Object.values(groups).filter(p=>p.length===2)}
+function matchupPairs(w){
+ const {start,semis,finalists}=postseason();
+ if(ACTIVE_SEASON===2026&&w>=start){
+  const pairs=Number(w)===start?semis:Number(w)===start+1&&finalists.length===2?[finalists]:[];
+  return pairs.map((pair,i)=>pair.map(fid=>{
+   const rid=live.rosters.find(r=>assigned(r)?.id===fid)?.roster_id;
+   if(rid==null)return null;
+   const row=(live.matchups[w]||[]).find(r=>Number(r.roster_id)===Number(rid));
+   return {...(row||{roster_id:rid,points:null,players:[],starters:[]}),matchup_id:i+1};
+  })).filter(pair=>pair.every(Boolean));
+ }
+ const groups={};for(const r of live.matchups[w]||[]){if(r.matchup_id==null)continue;(groups[r.matchup_id]??=[]).push(r)}return Object.values(groups).filter(p=>p.length===2)}
 function renderMatchups(){const w=live.selectedWeek,pairs=matchupPairs(w);const out=pairs.map(pair=>{const [a,b]=pair;const current=w===live.currentWeek;const score=x=>x.points==null?'—':fmt(Number(x.points));return `<div class="matchbox"><div class="muted small">SEMANA ${w} · ${current?'MARCADOR EN CURSO / PROVISIONAL':w<live.currentWeek?'RESULTADO':'FUTURA'}</div><div class="matchline">${rchip(a.roster_id)}<b>${score(a)}</b></div><div class="divider"></div><div class="matchline">${rchip(b.roster_id)}<b>${score(b)}</b></div></div>`}).join('');
  $('matchupsLive').innerHTML=out||'<div class="empty">Sleeper no devolvió enfrentamientos completos para esta semana.</div>';
  $('homeWeekLabel').textContent=`SEMANA ${live.currentWeek}`;
@@ -233,7 +290,7 @@ function renderMapping(){if(!live.ready)return;const opts='<option value="">Auto
  $('mappingArea').innerHTML='<p class="muted small">Solo si Sleeper usa apodos distintos: vinculá cada roster a su franquicia. Este ajuste se guarda localmente en este navegador.</p>'+live.rosters.map(r=>`<div class="mapping-row"><div>Roster #${r.roster_id}<br><small class="muted">${esc(sleeperName(r))}</small></div><select class="select" data-roster-map="${r.roster_id}">${opts}</select></div>`).join('');
  document.querySelectorAll('[data-roster-map]').forEach(sel=>{const r=roster(sel.dataset.rosterMap);sel.value=live.mappings[sel.dataset.rosterMap]||'';sel.title=assigned(r)?`Identificado: ${assigned(r).name}`:'Sin asociación inequívoca';sel.addEventListener('change',()=>{if(sel.value)live.mappings[sel.dataset.rosterMap]=sel.value;else delete live.mappings[sel.dataset.rosterMap];localStorage.setItem('lfa_roster_map_'+ACTIVE_SEASON,JSON.stringify(live.mappings));renderAll();})});
 }
-function renderAll(){renderStandings();renderMatchups();renderTransactions();renderDraft();renderBracket();renderCurrentRecords();renderNews();for(const f of D.franchises){/* no-op */}const selected=document.querySelector('.teamcard.selected')?.dataset.franchise||'all-bros';showFranchise(selected)}
+function renderAll(){renderStandings();renderMatchups();renderTransactions();renderDraft();renderBracket();renderCurrentRecords();renderNews();for(const f of D.franchises){/* no-op */}const selected=document.querySelector('.teamcard.selected')?.dataset.franchise||'all-bros';renderHonors();renderFranchiseGrid();showFranchise(selected)}
 function populateWeeks(){for(let w=1;w<=18;w++){const option=`<option value="${w}">${w}</option>`;$('weekSelect').insertAdjacentHTML('beforeend',option);$('transactionWeek').insertAdjacentHTML('beforeend',option)}
  $('weekSelect').addEventListener('change',async()=>{live.selectedWeek=Number($('weekSelect').value);if(!live.matchups[live.selectedWeek]&&live.ready)try{live.matchups[live.selectedWeek]=await api(`league/${LIVE_ID}/matchups/${live.selectedWeek}`)}catch{}renderMatchups()});
  $('transactionWeek').addEventListener('change',async()=>{const w=Number($('transactionWeek').value);if(!live.transactions[w]&&live.ready)try{live.transactions[w]=await api(`league/${LIVE_ID}/transactions/${w}`)}catch{}renderTransactions()});
