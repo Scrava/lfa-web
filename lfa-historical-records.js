@@ -6,7 +6,7 @@ const legacy=[[2019,1,"AE"],[2019,1,"SJ"],[2019,1,"LP"],[2019,1,"NG"],[2019,2,"E
 const recordedScores=[{year:2025,week:6,a:'all-bros',b:'tiburoncin',pa:223.24,pb:97.52},{year:2025,week:null,a:'fantasy-evils',b:'fantasy-gods',pa:120,pb:119.76},{year:2025,week:null,a:'tiburoncin',b:'cougars',pa:135.86,pb:135.54},{year:2025,week:null,a:'fantasy-gods',b:'nakillers',pa:111.96,pb:111.52},{year:2025,week:null,a:'all-bros',b:'fantasy-gods',pa:156.4,pb:155.84}];
 const fixedMinimum={year:2025,week:11,id:'nakillers',points:74};
 const legacyEnds={2019:14,2020:14,2021:15,2022:15,2023:15,2024:15,2025:15};
-function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seasonState={}){
+function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seasonState={},activeOnly=false){
  const ends={...legacyEnds};
  const names=Object.fromEntries(data.franchises.map(f=>[f.id,f.name]));const name=id=>names[id]||'Equipo histórico retirado';
  const activeIds=Object.keys(names),seasons=(data.seasons||[]).filter(s=>s.official).map(s=>({...s}));
@@ -37,6 +37,48 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
  const runnerYears=id=>seasons.filter(s=>s.runner_up_franchise_id===id).map(s=>s.year);
  const seq=(ys)=>{const result=[];let run=[];for(const y of [...new Set(ys)].sort((a,b)=>a-b)){if(run.length&&y!==run.at(-1)+1){result.push(run);run=[]}run.push(y)}if(run.length)result.push(run);return result.sort((a,b)=>b.length-a.length)[0]||[]};
  const range=ys=>ys.length===1?String(ys[0]):ys.length?ys[0]+'–'+ys.at(-1):'—';
+ if(activeOnly){
+  const playoffEnd=yearList.at(-1);
+  const regularEnd=regularClosed?activeYear:activeYear-1;
+  const latest=games.slice().sort((a,b)=>b.year-a.year||b.week-a.week)[0];
+  const label=(year,week)=>'S'+week+' · '+year;
+  const rows=activeIds.map(id=>{
+   const played=new Set(playoffYears(id));
+   const byYear=new Map(yearly.filter(x=>x.id===id).map(x=>[x.year,x]));
+   const byWeek=new Map(games.filter(g=>g.a===id||g.b===id).map(g=>[g.year+'-'+g.week,g]));
+   function seasonsInRow(end,test){
+    let year=end;
+    while(year>=(debut[id]||2019)&&test(year))year--;
+    return {n:end-year,span:year+1===end?String(end):(year+1)+'–'+end};
+   }
+   function gamesInRow(field){
+    let {year,week}=latest,n=0,start='';
+    while(byWeek.get(year+'-'+week)?.[field]===id){
+     n++;start=label(year,week);
+     if(--week===0)week=ends[--year];
+    }
+    return {n,span:'Desde '+start};
+   }
+   return {id,wins:gamesInRow('winner'),losses:gamesInRow('loser'),
+    qualified:seasonsInRow(playoffEnd,y=>yearList.includes(y)&&played.has(y)),
+    missed:seasonsInRow(playoffEnd,y=>yearList.includes(y)&&!played.has(y)),
+    positive:seasonsInRow(regularEnd,y=>byYear.get(y)?.wins>byYear.get(y)?.losses),
+    negative:seasonsInRow(regularEnd,y=>byYear.get(y)?.wins<byYear.get(y)?.losses)};
+  });
+  function leaders(key,title,until){
+   const count=Math.max(0,...rows.map(r=>r[key].n));
+   if(!count)return;
+   const tied=rows.filter(r=>r[key].n===count);
+   cards.push({key,title,count,teams:tied.map(r=>name(r.id)),span:tied[0][key].span,until});
+  }
+  leaders('wins','Victorias seguidas',label(latest.year,latest.week));
+  leaders('losses','Derrotas seguidas',label(latest.year,latest.week));
+  leaders('qualified','Temporadas en playoffs',playoffEnd);
+  leaders('missed','Temporadas sin playoffs',playoffEnd);
+  leaders('positive','Temporadas con récord ganador',regularEnd);
+  leaders('negative','Temporadas con récord perdedor',regularEnd);
+  return cards;
+ }
  const per=activeIds.map(id=>{const play=playoffYears(id), missed=yearList.filter(y=>y>=(debut[id]||2019)&&!play.includes(y));const losses=yearly.filter(x=>x.id===id&&x.losses>x.wins).map(x=>x.year);return {id,titles:titleYears(id),play,finals:finalYears(id),semis:semiYears(id),runners:runnerYears(id),missed,losses,playRun:seq(play),missRun:seq(missed),lossRun:seq(losses)}});
  const teamYears=(x,ys)=>name(x.id)+' · '+(ys.length?ys.join(', '):'—');
  best('Palmarés y playoffs','Más campeonatos',per,x=>x.titles.length,x=>teamYears(x,x.titles));
@@ -95,6 +137,9 @@ function render(data,games,year,closed,seasonState){
  const display=m=>/Puntaje más (alto|bajo) en un partido/.test(m.title)?Number(m.value.replace(/\./g,'').replace(',','.')).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}):m.value;
  return '<div class="records-summary"><span>'+marks.length+' marcas históricas · desde 2019</span><a href="#lfaRankingAnchor">Ir al ranking ↓</a></div>'+groups.map(group=>'<section class="record-group '+(group==='Antirrécords'?'record-shame':'')+'"><h3>'+esc(group)+'</h3><div class="record-compact-grid">'+marks.filter(m=>m.group===group).map(m=>'<article class="recordcard"'+(m.note?' title="'+esc(m.note.replace('Marcas del video y marcadores cerrados disponibles.','Marcadores cerrados disponibles.').replace('Archivo del Draft y tablas finales disponibles.','Últimos puestos confirmados.'))+'"':'')+'><label>'+esc(m.title)+'</label><b>'+esc(display(m))+'</b><p>'+esc(m.detail)+'</p></article>').join('')+'</div></section>').join('');
 }
-if(typeof module==='object'&&module.exports)module.exports={compute,render};
-if(typeof window!=='undefined')window.LFA_HISTORICAL_RECORDS={compute,render};
+function currentStreaks(data,games,year,closed,state){
+ return compute(data,games,year,closed,state,true);
+}
+if(typeof module==='object'&&module.exports)module.exports={compute,render,currentStreaks};
+if(typeof window!=='undefined')window.LFA_HISTORICAL_RECORDS={compute,render,currentStreaks};
 })();
