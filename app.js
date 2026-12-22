@@ -63,7 +63,7 @@ function renderHistoricalRecords(){
  if(!el||!engine?.render||!live.ready)return;
  try{
   const id=rid=>assigned(roster(rid))?.id;
-  const raw=completedGames();
+  const raw=completedGames().filter(g=>!live.snapshot||!live.snapshotWeek||g.week<live.snapshotWeek);
   const games=raw.map(g=>({year:ACTIVE_SEASON,week:g.week,a:id(g.a),b:id(g.b),pa:g.pa,pb:g.pb,type:g.type})).filter(g=>g.a&&g.b);
   const end=Number(live.league?.settings?.playoff_week_start||15)-1;
   const reg=games.filter(g=>g.type==='regular');
@@ -84,6 +84,23 @@ function renderHistoricalRecords(){
    }
   }
   if(games.length<Number(el.dataset.closedGames||0))return;
+  const section=$('activeStreaks');
+  if(section&&engine.currentStreaks){
+   // Usar el mismo corte para todas las franquicias si falta algún marcador.
+   const complete=reg.filter(g=>{
+    const week=reg.filter(m=>m.week===g.week);
+    return new Set(week.flatMap(m=>[m.a,m.b])).size===live.rosters.length;
+   });
+   const streaks=engine.currentStreaks(D,complete,ACTIVE_SEASON,closed,state);
+   section.querySelector('.streak-grid').innerHTML=streaks.map(s=>
+    `<article><h3>${esc(s.title)}</h3><strong>${s.count}</strong><p>${s.teams.map(esc).join(' / ')}</p><small>${esc(s.span)}</small></article>`
+   ).join('');
+   const last=complete.at(-1);
+   section.querySelector('.streak-cutoff').textContent=last
+    ? 'Fase regular · Semana '+last.week+' de '+ACTIVE_SEASON
+    : 'Fase regular · Hasta '+(ACTIVE_SEASON-1);
+   section.hidden=!streaks.length;
+  }
   el.innerHTML=engine.render(D,games,ACTIVE_SEASON,closed,state);el.dataset.closedGames=String(games.length);
  }catch(e){console.warn('[LFA] Récords históricos: se conserva la versión publicada.',e)}
 }
@@ -241,7 +258,7 @@ function snapshotIsValid(snap){
 }
 function useSnapshot(snap){
  if(!snapshotIsValid(snap))return false;
- live={...live,ready:true,snapshot:true,syncedAt:snap.generated_at,league:snap.league,
+ live={...live,ready:true,snapshot:true,snapshotWeek:Number(snap.week||snap.nfl?.week),syncedAt:snap.generated_at,league:snap.league,
  users:snap.users||[],rosters:snap.rosters||[],nfl:snap.nfl||null,
  currentWeek:computedWeek(snap.league,snap.nfl),
  matchups:snap.matchups||{},transactions:snap.transactions||{},bracket:snap.bracket||[],
