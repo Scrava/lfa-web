@@ -180,6 +180,10 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
  best('Puntos y partidos','Mayor PF en una temporada',pf,x=>x.points,desc);
  best('Antirrécords','Menor PF en una temporada documentada',pf,x=>x.points,desc,-1);
  const overall=activeIds.map(id=>{const g=games.filter(g=>g.a===id||g.b===id),wins=g.filter(g=>g.winner===id).length,losses=g.filter(g=>g.loser===id).length;return{id,wins,losses,rate:g.length?100*wins/g.length:0,points:pf.filter(x=>x.id===id).reduce((n,x)=>n+x.points,0)+(regularClosed?0:currentGames.filter(g=>g.type==='regular'&&(g.a===id||g.b===id)).reduce((n,g)=>n+(g.a===id?g.pa:g.pb),0))}});
+ for(const row of overall){
+  const total=seasonState.totals?.[row.id];
+  if(total)Object.assign(row,{wins:total.wins,losses:total.losses,rate:total.rate});
+ }
  best('Temporadas y rachas','Más victorias históricas documentadas',overall,x=>x.wins,x=>name(x.id));
  best('Temporadas y rachas','Mayor porcentaje histórico de victorias documentado',overall,x=>x.rate,x=>name(x.id),1,v=>num(v)+'%');
  best('Antirrécords','Más derrotas históricas documentadas',overall,x=>x.losses,x=>name(x.id));
