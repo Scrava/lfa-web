@@ -99,6 +99,56 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
   leaders('missed','Temporadas sin playoffs',playoffEnd);
   leaders('positive','Temporadas con récord ganador',regularEnd);
   leaders('negative','Temporadas con récord perdedor',regularEnd);
+
+  // La fase regular, las semifinales y el campeonato se cierran por separado.
+  function annual(key,title,end,years,eligible=()=>true,min=1){
+   const runs=per.flatMap(r=>sequences(years(r).filter(y=>y<=end&&y>=(debut[r.id]||2019)))
+    .map(run=>({id:r.id,n:run.length,span:range(run),last:run.at(-1)})));
+   maximum(key,runs);
+   const active=runs.filter(r=>r.last===end&&eligible(r.id));
+   const count=Math.max(0,...active.map(r=>r.n));
+   if(count<min)return;
+   const tied=active.filter(r=>r.n===count);
+   cards.push({key,title,count,record:historical[key],teams:tied.map(r=>name(r.id)),span:tied[0].span,until:end});
+  }
+  for(const [field,title] of [['wins','Temporadas con 10+ victorias'],['losses','Temporadas con 10+ derrotas']]){
+   annual('ten-'+field,title,regularEnd,r=>yearly.filter(y=>y.id===r.id&&y[field]>=10).map(y=>y.year));
+  }
+  const decidedFinals=seasons.filter(s=>s.champion_franchise_id||s.finalist_franchise_ids?.length===2);
+  const decidedTitles=seasons.filter(s=>s.champion_franchise_id);
+  const finalEnd=Math.max(...decidedFinals.map(s=>s.year));
+  const titleEnd=Math.max(...decidedTitles.map(s=>s.year));
+  const stillPlaying=id=>playoffEnd<=finalEnd||playoffYears(id).includes(playoffEnd);
+  annual('finals','Finales consecutivas',finalEnd,r=>r.finals,stillPlaying,2);
+  annual('semis','Temporadas cayendo en semifinales',finalEnd,r=>r.semis,stillPlaying,2);
+  annual('no-final','Temporadas sin jugar la final',finalEnd,r=>decidedFinals
+   .filter(s=>s.runner_up_franchise_id||s.finalist_franchise_ids?.length===2)
+   .map(s=>s.year).filter(y=>!r.finals.includes(y)));
+  annual('titles','Campeonatos consecutivos',titleEnd,r=>r.titles,
+   id=>stillPlaying(id)&&(finalEnd<=titleEnd||finalYears(id).includes(finalEnd)),2);
+  annual('no-title','Temporadas sin título',titleEnd,r=>decidedTitles.map(s=>s.year).filter(y=>!r.titles.includes(y)));
+
+  // Cada cruce directo es independiente de los partidos frente a otros rivales.
+  const pairs=new Map(),series=[];
+  for(const g of games.slice().sort((a,b)=>a.year-b.year||a.week-b.week)){
+   if(!names[g.a]||!names[g.b])continue;
+   const pair=[g.a,g.b].sort().join('/');
+   if(!g.winner){pairs.delete(pair);continue}
+   let run=pairs.get(pair);
+   if(!run||run.id!==g.winner){
+    run={id:g.winner,rival:g.loser,n:0,start:g};
+    pairs.set(pair,run);series.push(run);
+   }
+   run.n++;run.end=g;
+  }
+  function headToHead(r){
+   return {team:name(r.id)+' vs. '+name(r.rival),span:label(r.start.year,r.start.week)+' → '+label(r.end.year,r.end.week)};
+  }
+  const current=[...pairs.values()],count=Math.max(0,...current.map(r=>r.n));
+  const peak=Math.max(0,...series.map(r=>r.n));
+  if(count>=2)cards.push({key:'rival',title:'Victorias seguidas ante el mismo rival',count,
+   details:current.filter(r=>r.n===count).map(headToHead),
+   record:{count:peak,holders:series.filter(r=>r.n===peak).map(headToHead)}});
   return cards;
  }
  const teamYears=(x,ys)=>name(x.id)+' · '+(ys.length?ys.join(', '):'—');
