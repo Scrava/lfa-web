@@ -111,19 +111,12 @@ function compute(data, currentGames=[],activeYear=2026,regularClosed=false,seaso
    const tied=active.filter(r=>r.n===count);
    cards.push({key,title,count,record:historical[key],teams:tied.map(r=>name(r.id)),span:tied[0].span,until:end});
   }
-  for(const [field,title] of [['wins','Temporadas con 10+ victorias'],['losses','Temporadas con 10+ derrotas']]){
-   annual('ten-'+field,title,regularEnd,r=>yearly.filter(y=>y.id===r.id&&y[field]>=10).map(y=>y.year));
-  }
   const decidedFinals=seasons.filter(s=>s.champion_franchise_id||s.finalist_franchise_ids?.length===2);
   const decidedTitles=seasons.filter(s=>s.champion_franchise_id);
   const finalEnd=Math.max(...decidedFinals.map(s=>s.year));
   const titleEnd=Math.max(...decidedTitles.map(s=>s.year));
   const stillPlaying=id=>playoffEnd<=finalEnd||playoffYears(id).includes(playoffEnd);
   annual('finals','Finales consecutivas',finalEnd,r=>r.finals,stillPlaying,2);
-  annual('semis','Temporadas cayendo en semifinales',finalEnd,r=>r.semis,stillPlaying,2);
-  annual('no-final','Temporadas sin jugar la final',finalEnd,r=>decidedFinals
-   .filter(s=>s.runner_up_franchise_id||s.finalist_franchise_ids?.length===2)
-   .map(s=>s.year).filter(y=>!r.finals.includes(y)));
   annual('titles','Campeonatos consecutivos',titleEnd,r=>r.titles,
    id=>stillPlaying(id)&&(finalEnd<=titleEnd||finalYears(id).includes(finalEnd)),2);
   annual('no-title','Temporadas sin título',titleEnd,r=>decidedTitles.map(s=>s.year).filter(y=>!r.titles.includes(y)));
