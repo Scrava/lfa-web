@@ -35,6 +35,25 @@
    return {...saved,regular,playoffs,
     wins:regular.wins+playoffs.wins,losses:regular.losses+playoffs.losses};
  };
+ // Sumar exactamente las celdas del historial, independientemente del filtro visible.
+ function totals(){
+   const result={};
+   for(const team of teams)result[team.id]={wins:0,losses:0};
+   for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++){
+     const a=teams[i].id,b=teams[j].id;
+     const p=historicalHistory(a,b);
+     if(!p)continue;
+     result[a].wins+=p.wins;
+     result[a].losses+=p.losses;
+     result[b].wins+=p.losses;
+     result[b].losses+=p.wins;
+   }
+   for(const row of Object.values(result)){
+     row.games=row.wins+row.losses;
+     row.rate=row.games?100*row.wins/row.games:null;
+   }
+   return result;
+ }
  const pair=(a,b)=>({
    old:historicalHistory(a,b),
    year:core.season(live.rosters,live.ready?completedGames():[],r=>assigned(r)?.id,a,b)
@@ -136,7 +155,7 @@
  });
  for(const control of [selA,selB,mode])control.addEventListener('change',renderLookup);
  scope.addEventListener('change',renderAll);
- window.LFA_RIVALRIES={pair,renderLookup,renderMatrix,renderAll};
+ window.LFA_RIVALRIES={totals,pair,renderLookup,renderMatrix,renderAll};
  // El motor original continúa llamando renderComparison() luego de cada fecha.
  // Reemplazamos ambas funciones globales para evitar cálculos antiguos.
  window.v4RenderComparison=renderLookup;
