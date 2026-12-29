@@ -55,9 +55,40 @@ function nav(page){if(!document.querySelector(`.view[data-view="${page}"]`))retu
 document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page||b.dataset.go)));
 $('refresh').addEventListener('click',()=>connect(true));
 // Cuadro confirmado el 22/12. Permite abrir las fichas incluso con el respaldo de la semana 15.
+// El cambio de semana local puede anticiparse a la resolución de Sleeper.
+function titleBracket(){
+ const raw=live.bracket||[];
+ if(ACTIVE_SEASON!==2026)return raw;
+ const settings=live.league?.settings||{}, start=Number(settings.playoff_week_start||16);
+ function verify(g,week){
+  const pending={...g,w:null,l:null};
+  if(!(live.currentWeek>week && Number(settings.last_scored_leg)>=week)||
+     (live.snapshot&&!(live.snapshotWeek>week))||!g.w||!g.l||Number(g.w)===Number(g.l))return pending;
+  const ids=[Number(g.t1),Number(g.t2)];
+  if(!ids.includes(Number(g.w))||!ids.includes(Number(g.l)))return pending;
+  const rows=live.matchups[week]||[];
+  const [win,loss]=[g.w,g.l].map(id=>rows.find(x=>Number(x.roster_id)===Number(id)));
+  if(!win||!loss||win.matchup_id==null||win.matchup_id!==loss.matchup_id||
+     rows.filter(x=>x.matchup_id===win.matchup_id).length!==2||
+     !Number.isFinite(win.points)||!Number.isFinite(loss.points)||win.points<=loss.points)return pending;
+  return g;
+ }
+ const semis=[1,2].map(m=>raw.filter(g=>Number(g.r)===1&&Number(g.m)===m&&g.p==null))
+  .filter(list=>list.length===1).map(([g])=>verify(g,start));
+ if(semis.length!==2||new Set(semis.flatMap(g=>[Number(g.t1),Number(g.t2)]).filter(Boolean)).size!==4)return [];
+ const finals=raw.filter(g=>Number(g.p)===1), final=finals[0];
+ if(finals.length!==1||!semis.every(g=>g.w&&[Number(final.t1),Number(final.t2)].includes(Number(g.w))))return semis;
+ return [...semis,verify(final,start+1)];
+}
+function titleGameConfirmed(week,a,b){
+ if(ACTIVE_SEASON!==2026)return true;
+ const start=Number(live.league?.settings?.playoff_week_start||16);
+ return week<start||titleBracket().some(g=>g.w&&g.l&&week===start+Number(Number(g.p)===1)&&
+  [Number(a),Number(b)].includes(Number(g.w))&&[Number(a),Number(b)].includes(Number(g.l)));
+}
 function postseason(){
  const start=Number(live.league?.settings?.playoff_week_start||16);
- const bracket=live.bracket||[],final=bracket.find(g=>Number(g.p)===1);
+ const bracket=titleBracket(),final=bracket.find(g=>Number(g.p)===1);
  const id=rid=>rid==null?null:assigned(roster(rid))?.id;
  const expected=Number(live.league?.settings?.playoff_teams||4);
  const all=[...new Set(bracket.flatMap(g=>[id(g.t1),id(g.t2)]).filter(Boolean))];
@@ -104,7 +135,7 @@ function renderHistoricalRecords(){
   const state={totals:window.LFA_RIVALRIES?.totals()};
   if(closed){
    const ranks=sortedRosters();state.last_id=id(ranks.at(-1)?.roster_id);
-   const bracket=live.bracket||[],finals=bracket.filter(g=>Number(g.p)===1),final=finals.length===1?finals[0]:null;
+   const bracket=titleBracket(),finals=bracket.filter(g=>Number(g.p)===1),final=finals.length===1?finals[0]:null;
    const participants=[...new Set(bracket.flatMap(g=>[g.t1,g.t2]).filter(x=>x!=null).map(id).filter(Boolean))];
    const expected=Number(live.league?.settings?.playoff_teams||4);
    // No contar una clasificación mientras los cruces del cuadro todavía no estén confirmados.
@@ -182,6 +213,7 @@ function completedGames(){const games=[];const current=live.currentWeek;for(cons
  if(live.snapshot&&live.snapshotWeek&&week>=live.snapshotWeek)continue;
  for(const pair of matchupPairs(week)){if(pair.length!==2||pair.some(x=>x.points==null))continue;
   const [a,b]=pair;if(!Number.isFinite(Number(a.points))||!Number.isFinite(Number(b.points)))continue;
+  if(!titleGameConfirmed(week,a.roster_id,b.roster_id))continue;
   games.push({week,a:Number(a.roster_id),b:Number(b.roster_id),pa:Number(a.points),pb:Number(b.points),type:week<Number(live.league?.settings?.playoff_week_start||15)?'regular':'playoffs'});
  }}return games.sort((x,y)=>x.week-y.week)}
 function renderComparison(){const a=$('h2hA').value,b=$('h2hB').value;if(a===b){$('h2hResult').innerHTML='<div class="note">Elegí dos franquicias distintas.</div>';return;}

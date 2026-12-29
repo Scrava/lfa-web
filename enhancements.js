@@ -317,7 +317,7 @@ function v4IndexRows(){
   const regularClosed=ok&&live.currentWeek>regularEnd&&finished.filter(g=>g.a===Number(rid)||g.b===Number(rid)).length>=regularEnd;
   const placement=regularClosed?sortedRosters().findIndex(r=>String(r.roster_id)===String(rid))+1:0;
   const finishBonus=placement===1||placement===2?25:placement===3||placement===4?20:placement===7||placement===8?-15:0;
-  const final=regularClosed&&(live.bracket||[]).find(g=>Number(g.p)===1&&g.t1!=null&&g.t2!=null);
+  const final=regularClosed&&titleBracket().find(g=>Number(g.p)===1&&g.t1!=null&&g.t2!=null);
   const finalBonus=final&&[String(final.t1),String(final.t2)].includes(String(rid))?10:0;
   const championshipBonus=final&&final.w!=null&&final.l!=null&&String(final.w)===String(rid)&&completedGames().some(g=>g.type==='playoffs'&&[g.a,g.b].includes(Number(final.w))&&[g.a,g.b].includes(Number(final.l)))?30:0;
   const score=Number.isFinite(baseIndex)&&baseGames!=null?(baseIndex*baseGames+10*deltaWins+ptsBonus+finishBonus+finalBonus+championshipBonus)/Math.max(1,games):null;

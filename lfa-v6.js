@@ -222,7 +222,7 @@
   const focus=pairs.find(([a])=>w+'-'+a.matchup_id===focusedId);
   const renderPair=pair=>{
    const [a,b]=pair,key=w+'-'+a.matchup_id,open=window.LFA_V4.openMatch===key;
-   const stage=w<live.currentWeek?'FINAL':w===live.currentWeek?'EN JUEGO':'PRÓXIMA FECHA';
+   const stage=w<live.currentWeek?(titleGameConfirmed(w,a.roster_id,b.roster_id)?'FINAL':'PENDIENTE DE CONFIRMACIÓN'):w===live.currentWeek?'EN JUEGO':'PRÓXIMA FECHA';
    const projected=(row)=>{
     if(w<live.currentWeek)return '';
     const data=weekCache.get(w),starts=(row.starters?.length?row.starters:roster(row.roster_id)?.starters)||[];
