@@ -180,7 +180,7 @@
   const a=$('h2hA')?.value||'',b=$('h2hB')?.value||'';
   const field=$('h2hBField');if(field){field.hidden=mode==='all';field.style.display=mode==='all'?'none':'';}
   if(!output)return;
-  if(!window.franchise(a)){output.innerHTML='<p class="empty">Elegí una franquicia.</p>';return}
+  if(!franchise(a)){output.innerHTML='<p class="empty">Elegí una franquicia.</p>';return}
   const history=Array.isArray(D.legacy_h2h_review)?D.legacy_h2h_review:[];
   const matches=window.completedGames().filter(g=>g.type==='regular');
   const ra=live.rosters.find(r=>window.assigned(r)?.id===a)?.roster_id;
@@ -202,7 +202,7 @@
    output.innerHTML=`<h3>${ESC(teamName(a))} frente a toda la LFA</h3><div class="tablewrap">${table(['Rival','Balance '+ACTIVE_SEASON,'Historial','Semanas jugadas'],rows)}</div>`;
    return;
   }
-  if(!window.franchise(b)||a===b){output.innerHTML='<p class="note">Elegí dos equipos distintos.</p>';return}
+  if(!franchise(b)||a===b){output.innerHTML='<p class="note">Elegí dos equipos distintos.</p>';return}
   const r=statsFor(b);
   output.innerHTML=`<div class="rivalry-hero">${logoImg(a)}<strong>${ESC(teamName(a))}</strong><span>${ESC(r.now)}</span><strong>${ESC(teamName(b))}</strong>${logoImg(b)}</div><p class="rivalry-foot">${ACTIVE_SEASON} · ${r.games.length} cruces disputados · Historial registrado: ${ESC(r.old)}</p>`;
  };
@@ -265,3 +265,4 @@
  // Reintentar después de su timeout para asegurar titulares en español desde la primera visita.
  setTimeout(()=>window.v4FetchNflNews(),12000);
 })();
+
